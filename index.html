@@ -122,14 +122,6 @@
             margin: 8px 0 10px;
         }
 
-        .edit-member-box {
-            background-color: #eff6ff;
-            border: 1px solid #93c5fd;
-            border-radius: 9px;
-            padding: 10px;
-            margin: 8px 0 10px;
-        }
-
         .add-member-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -140,31 +132,6 @@
         .add-member-grid input,
         .add-member-grid select {
             margin-bottom: 0;
-        }
-
-        .action-mini-btn {
-            padding: 2.5px 6px;
-            font-size: 9.5px;
-            border-radius: 5px;
-            margin: 0 1px;
-        }
-
-        .edit-mini-btn {
-            background-color: #d97706;
-            color: #fff;
-        }
-
-        .edit-mini-btn:hover {
-            background-color: #b45309;
-        }
-
-        .delete-mini-btn {
-            background-color: #dc2626;
-            color: #fff;
-        }
-
-        .delete-mini-btn:hover {
-            background-color: #b91c1c;
         }
 
         button {
@@ -694,65 +661,6 @@
                 </div>
             </div>
 
-            <div id="edit-member-panel" class="edit-member-box" style="display: none;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                    <h4 id="edit-member-title" style="color:#1e3a8a; margin:0;">تعديل بيانات الاسم في الكشوفات</h4>
-                    <button type="button" class="secondary-btn" style="padding:3px 8px; font-size:10px;" onclick="closeEditMemberPanel()">إغلاق</button>
-                </div>
-                <input type="hidden" id="edit-member-id">
-                <div class="add-member-grid">
-                    <div>
-                        <label for="edit-member-name">الاسم *</label>
-                        <input type="text" id="edit-member-name">
-                    </div>
-                    <div>
-                        <label for="edit-member-father-phone">تليفون الأب</label>
-                        <input type="text" id="edit-member-father-phone">
-                    </div>
-                    <div>
-                        <label for="edit-member-mother-phone">تليفون الأم</label>
-                        <input type="text" id="edit-member-mother-phone">
-                    </div>
-                    <div>
-                        <label for="edit-member-birth-month">شهر الميلاد</label>
-                        <select id="edit-member-birth-month">
-                            <option value="-">غير محدد</option>
-                            <option value="يناير">يناير</option>
-                            <option value="فبراير">فبراير</option>
-                            <option value="مارس">مارس</option>
-                            <option value="ابريل">ابريل</option>
-                            <option value="مايو">مايو</option>
-                            <option value="يونيه">يونيه</option>
-                            <option value="يوليو">يوليو</option>
-                            <option value="اغسطس">اغسطس</option>
-                            <option value="سبتمبر">سبتمبر</option>
-                            <option value="اكتوبر">اكتوبر</option>
-                            <option value="نوفمبر">نوفمبر</option>
-                            <option value="ديسمبر">ديسمبر</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="edit-member-birth-date">تاريخ الميلاد</label>
-                        <input type="text" id="edit-member-birth-date">
-                    </div>
-                    <div>
-                        <label for="edit-member-address">العنوان</label>
-                        <input type="text" id="edit-member-address">
-                    </div>
-                    <div>
-                        <label for="edit-member-notes">ملاحظات</label>
-                        <input type="text" id="edit-member-notes">
-                    </div>
-                    <div>
-                        <label for="edit-member-confession">أب الاعتراف</label>
-                        <input type="text" id="edit-member-confession">
-                    </div>
-                    <div>
-                        <button type="button" class="warn-btn full-btn" style="margin-bottom:0;" onclick="saveEditedMember()">حفظ التعديلات</button>
-                    </div>
-                </div>
-            </div>
-
             <div id="panel-attendance" class="panel-box">
                 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
                     <span id="attendance-panel-label" style="font-size: 11px; font-weight: 700;">كشف الحضور أيام الجمعة (صف الأيام ثابت أثناء النزول - زر افتقاد كل 3 جمع)</span>
@@ -844,7 +752,16 @@
                 <div class="table-wrapper">
                     <table>
                         <thead>
-                            <tr id="phones-thead"></tr>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>تليفون الأب</th>
+                                <th>تليفون الأم</th>
+                                <th>واتساب الأب</th>
+                                <th>واتساب الأم</th>
+                                <th>العنوان</th>
+                                <th>ملاحظات</th>
+                                <th>أب الاعتراف</th>
+                            </tr>
                         </thead>
                         <tbody id="phones-tbody"></tbody>
                     </table>
@@ -863,9 +780,9 @@
         const EXCEL_EXPORT_ALLOWED_USERS = ['admin', '0'];
         const SERVANTS_ALLOWED_USERS = ['admin', '0', '41'];
         const ADD_MEMBER_ALLOWED_USERS = ['admin', '0', '41'];
-        const MANAGE_MEMBER_ALLOWED_USERS = ['admin', '0', '41'];
         const EXCLUDED_SERVANT_USER_KEYS = ['admin', '0', '100'];
 
+        // بيانات جدول الفقرة الافتتاحية حسب ألوان المراحل في الجدول
         const openingScheduleData = [
             { date: "10/30/2026", coptic: "بابه 1743 ش 20", topic34: "الأنبا يحنس القصير (3ST) / إبصالية (4ST)", owner34: "3", topic56: "الأنأفورة + طقس قطعه مستحق وعادل في القداس", owner56: "5" },
             { date: "11/6/2026", coptic: "بابه 1743 ش 27", topic34: "سلوك الشعور بالآخر & إضافة الغرباء", owner34: "4", topic56: "سلوك خدمة الجميع & وعدم الخوف", owner56: "6" },
@@ -1357,10 +1274,6 @@
             return isNormalizedUserAllowed(ADD_MEMBER_ALLOWED_USERS);
         }
 
-        function canManageMembers() {
-            return isNormalizedUserAllowed(MANAGE_MEMBER_ALLOWED_USERS);
-        }
-
         function updateAddMemberPanelUI() {
             const panel = document.getElementById('add-member-panel');
             if (!panel) return;
@@ -1377,115 +1290,6 @@
             }
         }
 
-        function closeEditMemberPanel() {
-            const editPanel = document.getElementById('edit-member-panel');
-            if (editPanel) editPanel.style.display = 'none';
-            const idInput = document.getElementById('edit-member-id');
-            if (idInput) idInput.value = '';
-        }
-
-        function openEditMemberPanel(memberId) {
-            if (!canManageMembers()) {
-                alert("عذراً، تعديل البيانات متاح فقط لـ Admin و 0 و 41.");
-                return;
-            }
-            const rec = getAllRecordsPool().find(item => Number(item.id) === Number(memberId));
-            if (!rec) return;
-
-            const editPanel = document.getElementById('edit-member-panel');
-            document.getElementById('edit-member-id').value = String(rec.id);
-            document.getElementById('edit-member-title').textContent = `تعديل بيانات: ${rec.name} (ينعكس تلقائيًا في كل الكشوفات)`;
-            document.getElementById('edit-member-name').value = rec.name || '';
-            document.getElementById('edit-member-father-phone').value = rec.fatherPhone && rec.fatherPhone !== '-' ? rec.fatherPhone : '';
-            document.getElementById('edit-member-mother-phone').value = rec.motherPhone && rec.motherPhone !== '-' ? rec.motherPhone : '';
-            document.getElementById('edit-member-birth-month').value = monthsAr.includes(rec.birthMonth) ? rec.birthMonth : '-';
-            document.getElementById('edit-member-birth-date').value = rec.birthDate && rec.birthDate !== '-' ? rec.birthDate : '';
-            document.getElementById('edit-member-address').value = rec.address && rec.address !== '-' ? rec.address : '';
-            document.getElementById('edit-member-notes').value = rec.notes && rec.notes !== '-' ? rec.notes : '';
-            document.getElementById('edit-member-confession').value = rec.confessionFather && rec.confessionFather !== '-' ? rec.confessionFather : '';
-
-            editPanel.style.display = 'block';
-            editPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-
-        function saveEditedMember() {
-            if (!canManageMembers()) {
-                alert("عذراً، تعديل البيانات متاح فقط لـ Admin و 0 و 41.");
-                return;
-            }
-            const memberId = Number(document.getElementById('edit-member-id').value);
-            const rec = getAllRecordsPool().find(item => Number(item.id) === memberId);
-            if (!rec) return;
-
-            const updatedName = (document.getElementById('edit-member-name').value || '').trim();
-            if (!updatedName) {
-                alert("من فضلك أدخل الاسم أولاً.");
-                return;
-            }
-
-            const fatherPhone = (document.getElementById('edit-member-father-phone').value || '').trim() || '-';
-            const motherPhone = (document.getElementById('edit-member-mother-phone').value || '').trim() || '-';
-            const birthMonth = (document.getElementById('edit-member-birth-month').value || '-').trim() || '-';
-            const birthDate = (document.getElementById('edit-member-birth-date').value || '').trim() || '-';
-            const address = (document.getElementById('edit-member-address').value || '').trim() || '-';
-            const notes = (document.getElementById('edit-member-notes').value || '').trim() || '-';
-            const confessionFather = (document.getElementById('edit-member-confession').value || '').trim() || '-';
-
-            rec.name = updatedName;
-            rec.fatherPhone = fatherPhone;
-            rec.motherPhone = motherPhone;
-            rec.fatherWhatsapp = fatherPhone !== '-' ? normalizePhoneForWhatsapp(fatherPhone) : '-';
-            rec.motherWhatsapp = motherPhone !== '-' ? normalizePhoneForWhatsapp(motherPhone) : '-';
-            rec.birthMonth = birthMonth;
-            rec.birthDate = birthDate;
-            rec.address = address;
-            rec.notes = notes;
-            rec.confessionFather = confessionFather;
-
-            if (birthMonth && birthMonth !== '-') {
-                selectedBirthdayMonth = birthMonth;
-            }
-
-            persistStateSilently();
-            renderAllClassViews();
-            closeEditMemberPanel();
-            alert(`تم حفظ تعديلات "${updatedName}" وتحديثها في كل الكشوفات.`);
-        }
-
-        function deleteMemberFromClass(memberId) {
-            if (!canManageMembers()) {
-                alert("عذراً، حذف الأسماء متاح فقط لـ Admin و 0 و 41.");
-                return;
-            }
-            const rec = getAllRecordsPool().find(item => Number(item.id) === Number(memberId));
-            if (!rec) return;
-
-            const confirmed = confirm(`هل أنت متأكد من حذف "${rec.name}" نهائيًا من الكشوفات المرتبطة؟`);
-            if (!confirmed) return;
-
-            students = students.filter(item => Number(item.id) !== Number(memberId));
-            servants = servants.filter(item => Number(item.id) !== Number(memberId));
-
-            const currentEditId = Number(document.getElementById('edit-member-id')?.value || 0);
-            if (currentEditId === Number(memberId)) {
-                closeEditMemberPanel();
-            }
-
-            persistStateSilently();
-            renderAllClassViews();
-            alert(`تم حذف "${rec.name}" من الكشوفات.`);
-        }
-
-        function renderManageActionsCell(memberId) {
-            if (!canManageMembers()) return '';
-            return `
-                <div style="margin-top:3px;">
-                    <button type="button" class="action-mini-btn edit-mini-btn" onclick="openEditMemberPanel(${memberId})">تعديل</button>
-                    <button type="button" class="action-mini-btn delete-mini-btn" onclick="deleteMemberFromClass(${memberId})">حذف</button>
-                </div>
-            `;
-        }
-
         function updateRolePermissionsUI() {
             const resetBtn = document.getElementById('reset-data-btn');
             if (resetBtn) {
@@ -1500,10 +1304,6 @@
             const servantsBox = document.getElementById('servants-stage-box');
             if (servantsBox) {
                 servantsBox.style.display = canAccessServants() ? 'inline-block' : 'none';
-            }
-
-            if (!canManageMembers()) {
-                closeEditMemberPanel();
             }
 
             updateAddMemberPanelUI();
@@ -1562,7 +1362,6 @@
             localStorage.removeItem(STORAGE_KEY);
             students = hydrateStudents();
             servants = hydrateServants();
-            closeEditMemberPanel();
             renderAllClassViews();
             alert("تمت إعادة ضبط البيانات.");
         }
@@ -1871,7 +1670,6 @@
         function logout() {
             currentUserId = null;
             currentMode = 'students';
-            closeEditMemberPanel();
             updateRolePermissionsUI();
             document.getElementById('login-form').reset();
             document.getElementById('main-dashboard').style.display = 'none';
@@ -1889,7 +1687,6 @@
             selectedStage = null;
             selectedGender = null;
             selectedOpeningGroup = null;
-            closeEditMemberPanel();
             updateRolePermissionsUI();
             hideAllMenus();
             document.getElementById('stages-menu').style.display = 'block';
@@ -2016,7 +1813,6 @@
         function openStageClass(gender) {
             currentMode = 'students';
             selectedGender = gender;
-            closeEditMemberPanel();
             hideAllMenus();
             document.getElementById('class-title').textContent = `سنة ${selectedStage} ابتدائي - ${selectedGender}`;
             document.getElementById('analysis-panel-title').textContent = `تحليل الغياب والافتقاد - سنة ${selectedStage} ابتدائي (${selectedGender})`;
@@ -2033,7 +1829,6 @@
             currentMode = 'servants';
             selectedStage = 'servants';
             selectedGender = 'خدام';
-            closeEditMemberPanel();
             hideAllMenus();
             document.getElementById('class-title').textContent = "مرحلة الخدام - متابعة الحضور والافتقاد";
             document.getElementById('analysis-panel-title').textContent = "تحليل الغياب والافتقاد - مرحلة الخدام";
@@ -2111,11 +1906,8 @@
 
             tbody.innerHTML = list.map(stu => {
                 let cellsHtml = `
-                    <td class="sticky-name">
-                        <div>${escapeHtmlCell(stu.name)}</div>
-                        ${renderManageActionsCell(stu.id)}
-                    </td>
-                    <td>${escapeHtmlCell(stu.fatherPhone || "-")}</td>
+                    <td class="sticky-name">${stu.name}</td>
+                    <td>${stu.fatherPhone || "-"}</td>
                 `;
                 let blockIdx = 0;
                 stu.attendance.forEach((isPresent, fIdx) => {
@@ -2361,27 +2153,7 @@
 
         function renderPhonesTab() {
             const q = (document.getElementById('phone-search').value || "").trim().toLowerCase();
-            const thead = document.getElementById('phones-thead');
             const tbody = document.getElementById('phones-tbody');
-            const hasManage = canManageMembers();
-
-            if (thead) {
-                thead.innerHTML = `
-                    <tr>
-                        <th>الاسم</th>
-                        <th>تليفون الأب</th>
-                        <th>تليفون الأم</th>
-                        <th>واتساب الأب</th>
-                        <th>واتساب الأم</th>
-                        <th>العنوان</th>
-                        <th>ملاحظات</th>
-                        <th>أب الاعتراف</th>
-                        ${hasManage ? '<th>إدارة</th>' : ''}
-                    </tr>
-                `;
-            }
-
-            const colSpanCount = hasManage ? 9 : 8;
             const list = getCurrentClassStudents().filter(stu => {
                 if (!q) return true;
                 return (
@@ -2393,20 +2165,19 @@
                 );
             });
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${colSpanCount}">لا توجد بيانات مطابقة للبحث.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8">لا توجد بيانات مطابقة للبحث.</td></tr>`;
                 return;
             }
             tbody.innerHTML = list.map(stu => `
                 <tr>
-                    <td style="font-weight:700; text-align:right;">${escapeHtmlCell(stu.name)}</td>
-                    <td>${escapeHtmlCell(stu.fatherPhone || "-")}</td>
-                    <td>${escapeHtmlCell(stu.motherPhone || "-")}</td>
-                    <td>${escapeHtmlCell(stu.fatherWhatsapp || "-")}</td>
-                    <td>${escapeHtmlCell(stu.motherWhatsapp || "-")}</td>
-                    <td style="text-align:right; white-space:normal;">${escapeHtmlCell(stu.address || "-")}</td>
-                    <td>${escapeHtmlCell(stu.notes || "-")}</td>
-                    <td>${escapeHtmlCell(stu.confessionFather || "-")}</td>
-                    ${hasManage ? `<td>${renderManageActionsCell(stu.id)}</td>` : ''}
+                    <td style="font-weight:700; text-align:right;">${stu.name}</td>
+                    <td>${stu.fatherPhone || "-"}</td>
+                    <td>${stu.motherPhone || "-"}</td>
+                    <td>${stu.fatherWhatsapp || "-"}</td>
+                    <td>${stu.motherWhatsapp || "-"}</td>
+                    <td style="text-align:right; white-space:normal;">${stu.address || "-"}</td>
+                    <td>${stu.notes || "-"}</td>
+                    <td>${stu.confessionFather || "-"}</td>
                 </tr>
             `).join('');
         }
