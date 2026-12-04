@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بورتال الكنيسة - خدمة ابتدائي 2026</title>
+    <title>بورتال الكنيسة - خدمات ابتدائي وثانوي وشباب 2026</title>
     <style>
         /* يمكنك استبدال الرابط التالي بمسار الصورة المحلي بجانب ملف HTML مثل: url('./portal-bg.jpg') */
         :root {
@@ -221,6 +221,14 @@
         }
 
         .content-section { display: none; margin-top: 8px; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 10px 0; }
+        .service-card { border: 2px solid #e2e8f0; border-radius: 14px; padding: 18px 14px; text-align: center; cursor: pointer; background: #fff; transition: transform .15s, box-shadow .15s; }
+        .service-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.14); }
+        .service-card .service-emoji { font-size: 38px; display: block; margin-bottom: 8px; }
+        .service-card h3 { font-size: 17px; margin: 0 0 4px; }
+        .service-card p { margin: 0; color: #475569; font-size: 11.5px; }
+        .service-card.primary { border-color: #16a34a; } .service-card.secondary { border-color: #2563eb; } .service-card.youth { border-color: #7c3aed; }
+        .service-count { display: inline-block; margin-top: 8px; background: #f1f5f9; border-radius: 999px; padding: 2px 10px; font-size: 10.5px; font-weight: 700; color: #334155; }
 
         .sub-tabs {
             display: flex;
@@ -559,7 +567,7 @@
 
     <div id="login-section">
         <h2>تسجيل الدخول</h2>
-        <p style="font-size: 11px; color: #475569; margin: 0 0 10px;">بورتال خدمة ابتدائي 2026</p>
+        <p style="font-size: 11px; color: #475569; margin: 0 0 10px;">بورتال خدمات ابتدائي وثانوي وشباب 2026</p>
         <div class="special-motto" style="margin-bottom: 10px;">✦ «لِتَكُنْ خِدْمَتُكُمْ مَمْلُوءَةً مَحَبَّةً وَأَمَانَةً» ✦</div>
         <form id="login-form">
             <label for="user-id">اسم المستخدم / الرقم (مثال: 1 أو Admin أو 0 أو 100):</label>
@@ -575,7 +583,7 @@
     <div id="main-dashboard">
         <div class="header-bar">
             <div>
-                <h2>بورتال الكنيسة - خدمة ابتدائي 2026</h2>
+                <h2 id="dashboard-title">بورتال الكنيسة - الخدمات 2026</h2>
                 <div style="font-size: 10.5px; color: #475569;">الجمع من 1/12/2026 إلى 9/2027 - افتقاد كل 3 جمع - متابعة الغياب والافتقاد خلال آخر 3 جمع حتى تاريخ اليوم</div>
                 <div class="special-motto">✦ خدمة بروح الأبوة والافتقاد الحقيقي — كل نفس غالية أمام الله ✦</div>
             </div>
@@ -586,39 +594,66 @@
             </div>
         </div>
 
-        <div id="stages-menu">
-            <h3>اختر المرحلة الدراسية:</h3>
-            <div class="grid-4">
-                <button class="stage-btn" onclick="selectStageMenu('3')">سنة ثالثة ابتدائي</button>
-                <button class="stage-btn" onclick="selectStageMenu('4')">سنة رابعة ابتدائي</button>
-                <button class="stage-btn" onclick="selectStageMenu('5')">سنة خامسة ابتدائي</button>
-                <button class="stage-btn" onclick="selectStageMenu('6')">سنة سادسة ابتدائي</button>
-            </div>
-            <div class="home-extra-actions">
-                <button class="opening-btn" onclick="openOpeningSection()">الافتتاحية (3&4 / 5&6)</button>
-                <div id="servants-stage-box" style="display: none;">
-                    <button id="servants-stage-btn" class="servant-btn" onclick="openServantsSection()">مرحلة الخدام</button>
+        <div id="services-menu">
+            <h3>اختر الخدمة:</h3>
+            <div class="services-grid">
+                <div class="service-card primary" onclick="selectService('primary')">
+                    <span class="service-emoji">📖</span>
+                    <h3>خدمة ابتدائي</h3>
+                    <p>مراحل 3 و 4 و 5 و 6 — بنين وبنات</p>
+                    <span class="service-count" id="count-primary"></span>
+                </div>
+                <div class="service-card secondary" id="service-card-secondary" onclick="selectService('secondary')">
+                    <span class="service-emoji">🎓</span>
+                    <h3>خدمة ثانوي</h3>
+                    <p>أولى وثانية وثالثة ثانوي — بنين وبنات</p>
+                    <span class="service-count" id="count-secondary"></span>
+                </div>
+                <div class="service-card youth" id="service-card-youth" onclick="selectService('youth')">
+                    <span class="service-emoji">🔥</span>
+                    <h3>خدمة شباب وشابات</h3>
+                    <p>مرحلة الشباب (بنين) ومرحلة الشابات (بنات)</p>
+                    <span class="service-count" id="count-youth"></span>
                 </div>
             </div>
         </div>
 
-        <div id="opening-menu" class="content-section">
-            <h3>فقرة الافتتاحية — اختر المجموعة:</h3>
-            <div class="grid-2">
-                <button class="opening-btn" onclick="selectOpeningGroup('3-4')">افتتاحية 3 & 4</button>
-                <button class="servant-btn" onclick="selectOpeningGroup('5-6')">افتتاحية 5 & 6</button>
+        <div id="stages-menu">
+            <h3 id="stages-menu-title">اختر المرحلة الدراسية:</h3>
+            <div class="grid-4" id="stages-buttons"></div>
+            <div class="home-extra-actions">
+                <button class="opening-btn" id="opening-menu-btn" onclick="openOpeningSection()">الافتتاحية</button>
+                <div id="servants-stage-box" style="display: none;">
+                    <button id="servants-stage-btn" class="servant-btn" onclick="openServantsSection()">مرحلة الخدام</button>
+                </div>
             </div>
+            <div style="margin-top:10px;"><button class="secondary-btn" onclick="backToServicesMenu()">⬅ رجوع للخدمات</button></div>
+        </div>
+
+        <div id="opening-menu" class="content-section">
+            <h3 id="opening-menu-title">فقرة الافتتاحية — اختر المجموعة:</h3>
+            <div class="grid-2" id="opening-groups-buttons"></div>
+            <div style="margin-top:8px;"><button class="secondary-btn" onclick="backToStagesMenu()">⬅ رجوع لمراحل الخدمة</button></div>
             <div id="opening-schedule-box" class="panel-box" style="display: none;">
                 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
                     <h4 id="opening-group-title" style="margin: 0;">جدول الافتتاحية</h4>
                     <span id="opening-group-hint" style="font-size: 10.5px; color: #475569;"></span>
                 </div>
                 <div class="color-legend" id="opening-color-legend"></div>
+                <div id="opening-add-box" class="add-member-box" style="display:none;">
+                    <h4 style="color:#14532d;">إضافة بند جديد في الافتتاحية</h4>
+                    <div class="add-member-grid">
+                        <div><label for="new-opening-date">التاريخ</label><input type="text" id="new-opening-date" placeholder="مثال: 12/12/2026"></div>
+                        <div><label for="new-opening-topic">موضوع الافتتاحية</label><input type="text" id="new-opening-topic" placeholder="اكتب موضوع الافتتاحية"></div>
+                        <div><label for="new-opening-owner">على مين؟ (المرحلة المسؤولة)</label><input type="text" id="new-opening-owner" placeholder="مثال: أولى ثانوي"></div>
+                    </div>
+                    <button class="stage-btn" style="margin-top:6px;" onclick="addOpeningRow()">➕ إضافة للافتتاحية</button>
+                </div>
                 <input type="text" id="opening-search" placeholder="ابحث بالتاريخ أو التاريخ القبطي أو الموضوع أو المرحلة المسؤولة..." oninput="renderOpeningScheduleTable()">
                 <div class="table-wrapper">
                     <table>
                         <thead>
-                            <tr>
+                            <tr id="opening-thead">
                                 <th>Date</th>
                                 <th>التاريخ القبطي</th>
                                 <th>موضوع الافتتاحية</th>
@@ -835,7 +870,7 @@
                 <div id="birthday-month-summary" style="font-weight: 700; font-size: 11px; margin-bottom: 6px;"></div>
                 <div class="table-wrapper">
                     <table>
-                        <thead>
+                        <thead id="birthdays-thead">
                             <tr>
                                 <th>الاسم</th>
                                 <th>تاريخ الميلاد</th>
@@ -1345,15 +1380,26 @@
         }
 
         function hydrateStudents() {
-            return initialStudents.map(item => hydrateRecord(item));
+            return initialStudents.map(item => hydrateRecord(item, { service: 'primary' }));
         }
 
         function hydrateServants() {
-            return initialServants.map(item => hydrateRecord(item, { stage: "servants", gender: "خدام" }));
+            return initialServants.map(item => hydrateRecord(item, { stage: "servants", gender: "خدام", service: 'primary' }));
         }
 
+        let openingSchedules = { secondary: [], youth: [] };
         let students = hydrateStudents();
         let servants = hydrateServants();
+        const SERVICES = {
+            primary: { key: 'primary', label: 'خدمة ابتدائي', short: 'ابتدائي', stages: ['3','4','5','6'], stageNames: { '3': 'سنة ثالثة ابتدائي', '4': 'سنة رابعة ابتدائي', '5': 'سنة خامسة ابتدائي', '6': 'سنة سادسة ابتدائي' }, openingGroups: ['3-4','5-6'], openingLabels: { '3-4': 'افتتاحية 3 & 4', '5-6': 'افتتاحية 5 & 6' } },
+            secondary: { key: 'secondary', label: 'خدمة ثانوي', short: 'ثانوي', stages: ['1','2','3'], stageNames: { '1': 'سنة أولى ثانوي', '2': 'سنة ثانية ثانوي', '3': 'سنة ثالثة ثانوي' }, openingGroups: ['main'], openingLabels: { 'main': 'افتتاحية ثانوي' } },
+            youth: { key: 'youth', label: 'خدمة شباب وشابات', short: 'شباب وشابات', stages: ['شباب','شابات'], stageNames: { 'شباب': 'مرحلة الشباب', 'شابات': 'مرحلة الشابات' }, openingGroups: ['main'], openingLabels: { 'main': 'افتتاحية شباب وشابات' } }
+        };
+        function getService(key) { return SERVICES[key] || SERVICES.primary; }
+        function getCurrentService() { return getService(currentService); }
+        function getStageLabel(stage) { const s = getCurrentService(); return (s.stageNames && s.stageNames[stage]) || (`سنة ${stage} ${s.short}`); }
+        function recordService(rec) { return rec.service || 'primary'; }
+        let currentService = 'primary';
         let currentUserId = null;
         let currentMode = 'students';
         let selectedStage = null;
@@ -1387,16 +1433,28 @@
             return isNormalizedUserAllowed(MANAGE_MEMBER_ALLOWED_USERS);
         }
 
+        function syncServantFormLabels() {
+            const isS = currentMode === 'servants';
+            document.querySelectorAll('label[for="new-member-father-phone"]').forEach(l => l.textContent = isS ? 'رقم الخادم' : 'تليفون الأب');
+            document.querySelectorAll('label[for="edit-member-father-phone"]').forEach(l => l.textContent = isS ? 'رقم الخادم' : 'تليفون الأب');
+            document.querySelectorAll('label[for="new-member-mother-phone"], label[for="edit-member-mother-phone"]').forEach(l => {
+                if (!l.parentElement) return;
+                if (isS) { l.parentElement.style.display = 'none'; return; }
+                l.parentElement.style.display = 'block';
+                l.textContent = isStudentOwnPhoneService() ? 'رقم المخدوم' : 'تليفون الأم';
+            });
+        }
         function updateAddMemberPanelUI() {
             const panel = document.getElementById('add-member-panel');
             if (!panel) return;
+            syncServantFormLabels();
             const allowed = canAddMembers();
             panel.style.display = allowed ? 'block' : 'none';
             if (allowed) {
                 const titleEl = document.getElementById('add-member-title');
                 const targetDesc = currentMode === 'servants'
                     ? 'مرحلة الخدام'
-                    : `سنة ${selectedStage} ابتدائي (${selectedGender})`;
+                    : `${getStageLabel(selectedStage)} (${selectedGender})`;
                 if (titleEl) {
                     titleEl.textContent = `إضافة اسم جديد في كشوفات (${targetDesc}) — يُضاف تلقائيًا في الغياب والافتقاد والتحليل والبيانات وأعياد الميلاد`;
                 }
@@ -1411,6 +1469,7 @@
         }
 
         function openEditMemberPanel(memberId) {
+            syncServantFormLabels();
             if (!canManageMembers()) {
                 alert("عذراً، تعديل البيانات متاح فقط لـ Admin و 0 و 41.");
                 return;
@@ -1536,12 +1595,18 @@
         }
 
         /* ===== الحفظ الأونلاين - Firebase Realtime Database ===== */
+        /* سبب مشكلة زرار الافتقاد: Firebase بيمسح أي قيمة null.
+           وزرار الافتقاد بيستخدم null = لسه متعملش، ورقم المستخدم = تم.
+           فكنا بنرفع visits فيها null، وFirebase يشيلها، والداتا ترجع متقطعة
+           وhydrateRecord يرجّعها كلها null، فالزرار يرجع تاني.
+           الحل: بنحوّل null <-> "" قبل الرفع وبعد التنزيل، في كل الكشوفات. */
         let cloudDb = null;
         let cloudRef = null;
         let cloudListenerStarted = false;
         let isApplyingRemote = false;
         let lastCloudHash = "";
         let cloudPushTimer = null;
+        let lastLocalUpdatedAt = 0;
 
         function setSyncStatus(text, mode) {
             const badge = document.getElementById('sync-status');
@@ -1561,7 +1626,6 @@
                 return s.length + ':' + h;
             } catch (e) { return ""; }
         }
-        /* Firebase بيمسح قيم null من المصفوفات، فبنحوّل null <-> "" قبل الرفع وبعد التنزيل */
         function visitsToCloud(visits) {
             let arr = Array.isArray(visits) ? [...visits] : [];
             if (typeof visitBlocksCount !== 'undefined' && arr.length < visitBlocksCount) {
@@ -1570,10 +1634,10 @@
             return arr.map(v => (v === null || v === undefined || String(v).trim() === "") ? "" : String(v));
         }
         function visitsFromCloud(visits) {
-            // Firebase ممكن يرجّع visits كـ object {2:"41"} بدل array لو كان فيها nulls قديمة
             let arr;
             if (Array.isArray(visits)) arr = visits;
             else if (visits && typeof visits === 'object') {
+                // داتا قديمة اتقطعت في السحابة وبقت object {2:"41"} بدل array
                 const keys = Object.keys(visits).map(Number).sort((a, b) => a - b);
                 const max = keys.length ? Math.max(...keys) : -1;
                 arr = Array(max + 1).fill("");
@@ -1584,16 +1648,19 @@
         function serializeForCloud(list) {
             return (list || []).map(rec => ({ ...rec, visits: visitsToCloud(rec.visits) }));
         }
-        function deserializeFromCloud(list, extraProps) {
+        function deserializeFromCloud(list, extraPropsFn) {
             return (list || []).map(item => {
                 let v = visitsFromCloud(item.visits);
-                // كمّل المصفوفة لحد عدد بلوكات الافتقاد، وإلا hydrateRecord هيمسحها كلها
                 if (typeof visitBlocksCount !== 'undefined' && v.length < visitBlocksCount) {
                     v = [...v, ...Array(visitBlocksCount - v.length).fill(null)];
                 }
-                const fixed = { ...item, visits: v };
-                return hydrateRecord(fixed, extraProps || {});
+                const extra = typeof extraPropsFn === 'function' ? extraPropsFn(item) : (extraPropsFn || {});
+                return hydrateRecord({ ...item, visits: v }, extra);
             });
+        }
+        function listFromCloud(val) {
+            if (!val) return [];
+            return Array.isArray(val) ? val : Object.values(val);
         }
         function initCloud() {
             if (cloudDb) return true;
@@ -1609,12 +1676,16 @@
                 return false;
             }
         }
-        let lastLocalUpdatedAt = 0;
         function pushToCloud() {
             if (!initCloud()) return;
             lastLocalUpdatedAt = Date.now();
-            const payload = { students: serializeForCloud(students), servants: serializeForCloud(servants), updatedAt: lastLocalUpdatedAt };
-            lastCloudHash = getPayloadHash({ students: payload.students, servants: payload.servants });
+            const payload = {
+                students: serializeForCloud(students),
+                servants: serializeForCloud(servants),
+                openingSchedules: openingSchedules,
+                updatedAt: lastLocalUpdatedAt
+            };
+            lastCloudHash = getPayloadHash({ students: payload.students, servants: payload.servants, openingSchedules: payload.openingSchedules });
             setSyncStatus('جاري الحفظ أونلاين...', '');
             cloudRef.set(payload).then(() => {
                 setSyncStatus('تم الحفظ أونلاين ✓', 'online');
@@ -1629,17 +1700,20 @@
         }
         function applyCloudData(data) {
             if (!data || typeof data !== 'object') return false;
-            let changed = false;
-            // لو الداتا الجاية أقدم من آخر تعديل محلي، تجاهلها (داتا قديمة رجعت من السحابة)
+            // داتا قديمة رجعت من السحابة بعد تعديل محلي أحدث -> تجاهلها عشان متضيعش التعديل
             if (data.updatedAt && lastLocalUpdatedAt && data.updatedAt < lastLocalUpdatedAt) return false;
-            if (data.students && (Array.isArray(data.students) || typeof data.students === 'object') && Object.keys(data.students).length > 0) {
-                const list = Array.isArray(data.students) ? data.students : Object.values(data.students);
-                students = deserializeFromCloud(list);
+            let changed = false;
+            if (data.students && Object.keys(data.students).length > 0) {
+                students = deserializeFromCloud(listFromCloud(data.students), (item) => ({ service: item.service || 'primary' }));
                 changed = true;
             }
-            if (data.servants && (Array.isArray(data.servants) || typeof data.servants === 'object') && Object.keys(data.servants).length > 0) {
-                const list = Array.isArray(data.servants) ? data.servants : Object.values(data.servants);
-                servants = deserializeFromCloud(list, { stage: "servants", gender: "خدام" });
+            if (data.servants && Object.keys(data.servants).length > 0) {
+                servants = deserializeFromCloud(listFromCloud(data.servants), (item) => ({ stage: "servants", gender: "خدام", service: item.service || 'primary' }));
+                changed = true;
+            }
+            if (data.openingSchedules && typeof data.openingSchedules === 'object') {
+                if (Array.isArray(data.openingSchedules.secondary)) openingSchedules.secondary = data.openingSchedules.secondary;
+                if (Array.isArray(data.openingSchedules.youth)) openingSchedules.youth = data.openingSchedules.youth;
                 changed = true;
             }
             return changed;
@@ -1655,7 +1729,7 @@
                     pushToCloud();
                     return;
                 }
-                const incomingHash = getPayloadHash({ students: data.students, servants: data.servants });
+                const incomingHash = getPayloadHash({ students: data.students, servants: data.servants, openingSchedules: data.openingSchedules });
                 if (incomingHash === lastCloudHash) {
                     setSyncStatus('متصل - محدّث أونلاين ✓', 'online');
                     return;
@@ -1663,7 +1737,7 @@
                 isApplyingRemote = true;
                 const changed = applyCloudData(data);
                 if (changed) {
-                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ students, servants })); } catch (e) {}
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ students, servants, openingSchedules })); } catch (e) {}
                     lastCloudHash = incomingHash;
                     const dash = document.getElementById('main-dashboard');
                     if (dash && dash.style.display !== 'none' && typeof renderAllClassViews === 'function') {
@@ -1680,15 +1754,18 @@
 
         function persistStateSilently() {
             try {
-                const payload = { students, servants };
+                const payload = { students, servants, openingSchedules };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            } catch (err) {}
+            } catch (err) {
+                // تجاهل خطأ التخزين الصامت
+            }
+            // حفظ أونلاين في الخلفية - شغال في كل الكشوفات (ابتدائي / ثانوي / شباب / خدام)
             if (!isApplyingRemote) { lastLocalUpdatedAt = Date.now(); pushToCloudDebounced(); }
         }
 
         function saveToStorage() {
             try {
-                const payload = { students, servants };
+                const payload = { students, servants, openingSchedules };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
                 if (initCloud()) {
                     pushToCloud();
@@ -1709,14 +1786,18 @@
                 const parsed = JSON.parse(raw);
 
                 if (Array.isArray(parsed) && parsed.length > 0) {
-                    students = parsed.map(item => hydrateRecord(item));
+                    students = parsed.map(item => hydrateRecord(item, { service: item.service || 'primary' }));
                     servants = hydrateServants();
                 } else if (parsed && typeof parsed === 'object') {
                     if (Array.isArray(parsed.students) && parsed.students.length > 0) {
-                        students = parsed.students.map(item => hydrateRecord(item));
+                        students = parsed.students.map(item => hydrateRecord(item, { service: item.service || 'primary' }));
+                    }
+                    if (parsed.openingSchedules && typeof parsed.openingSchedules === 'object') {
+                        if (Array.isArray(parsed.openingSchedules.secondary)) openingSchedules.secondary = parsed.openingSchedules.secondary;
+                        if (Array.isArray(parsed.openingSchedules.youth)) openingSchedules.youth = parsed.openingSchedules.youth;
                     }
                     if (Array.isArray(parsed.servants) && parsed.servants.length > 0) {
-                        servants = parsed.servants.map(item => hydrateRecord(item, { stage: "servants", gender: "خدام" }));
+                        servants = parsed.servants.map(item => hydrateRecord(item, { stage: "servants", gender: "خدام", service: item.service || 'primary' }));
                     }
                 }
             } catch (err) {
@@ -1791,6 +1872,7 @@
             const newRecord = hydrateRecord({
                 id: newId,
                 userCode: isServantsMode ? "-" : undefined,
+                service: currentService,
                 stage: isServantsMode ? "servants" : selectedStage,
                 gender: isServantsMode ? "خدام" : selectedGender,
                 name: fullName,
@@ -1803,7 +1885,7 @@
                 address,
                 notes,
                 confessionFather: "-"
-            }, isServantsMode ? { stage: "servants", gender: "خدام" } : {});
+            }, isServantsMode ? { stage: "servants", gender: "خدام", service: currentService } : { service: currentService });
 
             if (isServantsMode) {
                 servants.push(newRecord);
@@ -1895,8 +1977,8 @@
             }
 
             const allRecords = [
-                ...students.map(s => ({ ...s, recordType: "مخدوم" })),
-                ...servants.map(sv => ({ ...sv, stage: "الخدام", gender: "خدام", recordType: "خادم" }))
+                ...students.map(s => ({ ...s, recordType: "مخدوم", serviceLabel: getService(recordService(s)).label })),
+                ...servants.map(sv => ({ ...sv, stage: "الخدام", gender: "خدام", recordType: "خادم", serviceLabel: getService(recordService(sv)).label }))
             ];
 
             let interleavedHeaders = "";
@@ -1936,9 +2018,9 @@
                         <td>${escapeHtmlCell(rec.gender)}</td>
                         <td>${escapeHtmlCell(rec.name)}</td>
                         <td>${escapeHtmlCell(rec.fatherPhone)}</td>
-                        <td>${escapeHtmlCell(rec.motherPhone)}</td>
+                        <td>${escapeHtmlCell(rec.recordType === 'خادم' ? '-' : rec.motherPhone)}</td>
                         <td>${escapeHtmlCell(rec.fatherWhatsapp)}</td>
-                        <td>${escapeHtmlCell(rec.motherWhatsapp)}</td>
+                        <td>${escapeHtmlCell(rec.recordType === 'خادم' ? '-' : rec.motherWhatsapp)}</td>
                         <td>${escapeHtmlCell(rec.birthDate)}</td>
                         <td>${escapeHtmlCell(rec.birthMonth)}</td>
                         <td>${escapeHtmlCell(rec.address)}</td>
@@ -1973,10 +2055,10 @@
                                 <th>المرحلة</th>
                                 <th>الفئة</th>
                                 <th>الاسم</th>
-                                <th>تليفون الأب</th>
-                                <th>تليفون الأم</th>
-                                <th>واتساب الأب</th>
-                                <th>واتساب الأم</th>
+                                <th>تليفون الأب / رقم الخادم</th>
+                                <th>تليفون الأم / رقم المخدوم (ثانوي وشباب)</th>
+                                <th>واتساب الأب / واتساب الخادم</th>
+                                <th>واتساب الأم / واتساب المخدوم (ثانوي وشباب)</th>
                                 <th>تاريخ الميلاد</th>
                                 <th>شهر الميلاد</th>
                                 <th>العنوان</th>
@@ -2037,7 +2119,7 @@
                 updateRolePermissionsUI();
                 document.getElementById('login-section').style.display = 'none';
                 document.getElementById('main-dashboard').style.display = 'block';
-                backToStagesMenu();
+                backToServicesMenu();
             } else {
                 alert("اسم المستخدم/الرقم أو كلمة المرور غير صحيحة.");
             }
@@ -2054,11 +2136,53 @@
         }
 
         function hideAllMenus() {
-            ['stages-menu', 'opening-menu', 'gender-menu', 'class-workspace'].forEach(id => {
+            ['services-menu', 'stages-menu', 'opening-menu', 'gender-menu', 'class-workspace'].forEach(id => {
                 document.getElementById(id).style.display = 'none';
             });
         }
 
+        function backToServicesMenu() {
+            currentMode = 'students';
+            currentService = currentService || 'primary';
+            selectedStage = null; selectedGender = null; selectedOpeningGroup = null;
+            closeEditMemberPanel(); updateRolePermissionsUI(); hideAllMenus();
+            document.getElementById('services-menu').style.display = 'block';
+            updateServicesCounts();
+        }
+        function canAccessRestrictedServices() { return isNormalizedUserAllowed(['admin', '0']); }
+        function isStudentOwnPhoneService() { return (currentService === 'secondary' || currentService === 'youth') && currentMode === 'students'; }
+        function updateServicesCounts() {
+            const restrictedVisible = canAccessRestrictedServices();
+            ['secondary','youth'].forEach(k => { const card = document.getElementById('service-card-' + k); if (card) card.style.display = restrictedVisible ? 'block' : 'none'; });
+            Object.keys(SERVICES).forEach(key => {
+                const el = document.getElementById('count-' + key);
+                if (!el) return;
+                const n = students.filter(s => recordService(s) === key).length;
+                const sv = servants.filter(s => recordService(s) === key).length;
+                el.textContent = (n > 0 || sv > 0) ? `${n} مخدوم • ${sv} خادم` : '';
+            });
+            const titleEl = document.getElementById('dashboard-title');
+            if (titleEl) titleEl.textContent = 'بورتال الكنيسة - الخدمات 2026';
+        }
+        function selectService(serviceKey) {
+            if ((serviceKey === 'secondary' || serviceKey === 'youth') && !canAccessRestrictedServices()) { alert('عذراً، الخدمة دي مقفولة على Admin و 0 بس.'); return; }
+            currentService = SERVICES[serviceKey] ? serviceKey : 'primary';
+            selectedStage = null; selectedGender = null; selectedOpeningGroup = null;
+            currentMode = 'students'; closeEditMemberPanel(); updateRolePermissionsUI();
+            hideAllMenus(); renderStagesMenu();
+            document.getElementById('stages-menu').style.display = 'block';
+            const titleEl = document.getElementById('dashboard-title');
+            if (titleEl) titleEl.textContent = `بورتال الكنيسة - ${getCurrentService().label} 2026`;
+        }
+        function renderStagesMenu() {
+            const svc = getCurrentService();
+            const titleEl = document.getElementById('stages-menu-title');
+            if (titleEl) titleEl.textContent = `${svc.label} — اختر المرحلة الدراسية:`;
+            const box = document.getElementById('stages-buttons');
+            if (box) box.innerHTML = svc.stages.map(st => `<button class="stage-btn" onclick="selectStageMenu('${st}')">${svc.stageNames[st]}</button>`).join('');
+            const openingBtn = document.getElementById('opening-menu-btn');
+            if (openingBtn) openingBtn.textContent = `الافتتاحية (${svc.openingGroups.join(' / ')})`;
+        }
         function backToStagesMenu() {
             currentMode = 'students';
             selectedStage = null;
@@ -2067,6 +2191,7 @@
             closeEditMemberPanel();
             updateRolePermissionsUI();
             hideAllMenus();
+            renderStagesMenu();
             document.getElementById('stages-menu').style.display = 'block';
         }
 
@@ -2074,6 +2199,11 @@
             currentMode = 'opening';
             selectedOpeningGroup = null;
             hideAllMenus();
+            const svc = getCurrentService();
+            const titleEl = document.getElementById('opening-menu-title');
+            if (titleEl) titleEl.textContent = `فقرة الافتتاحية — ${svc.label} — اختر المجموعة:`;
+            const box = document.getElementById('opening-groups-buttons');
+            if (box) box.innerHTML = svc.openingGroups.map((g, i) => `<button class="${i === 0 ? 'opening-btn' : 'servant-btn'}" onclick="selectOpeningGroup('${g}')">${svc.openingLabels[g] || ('افتتاحية ' + g)}</button>`).join('');
             document.getElementById('opening-schedule-box').style.display = 'none';
             document.getElementById('opening-menu').style.display = 'block';
         }
@@ -2105,6 +2235,19 @@
             box.style.display = 'block';
             if (searchEl) searchEl.value = '';
 
+            if (currentService !== 'primary') {
+                const svc = getCurrentService();
+                titleEl.textContent = `جدول ${svc.openingLabels[groupKey] || ('افتتاحية ' + groupKey)} — ${svc.label}`;
+                hintEl.textContent = 'ضيف بنود الافتتاحية من تحت، واحذف أي بند بالزرار بتاعه.';
+                legendEl.innerHTML = '';
+                const addBox = document.getElementById('opening-add-box');
+                if (addBox) addBox.style.display = canAddMembers() ? 'block' : 'none';
+                renderOpeningScheduleTable();
+                return;
+            }
+            const addBoxPrimary = document.getElementById('opening-add-box');
+            if (addBoxPrimary) addBoxPrimary.style.display = 'none';
+
             if (groupKey === '3-4') {
                 titleEl.textContent = 'جدول افتتاحية 3 & 4 — الموضوع والمرحلة المسؤولة حسب اللون';
                 hintEl.textContent = 'اللون الأخضر الفاتح = سنة 3 ابتدائي | اللون الرمادي = سنة 4 ابتدائي';
@@ -2127,6 +2270,23 @@
         function renderOpeningScheduleTable() {
             if (!selectedOpeningGroup) return;
             const tbody = document.getElementById('opening-tbody');
+            if (currentService !== 'primary') {
+                const thead = document.getElementById('opening-thead');
+                if (thead) thead.innerHTML = `<th>التاريخ</th><th>موضوع الافتتاحية</th><th>على مين؟</th>${canManageMembers() ? '<th>حذف</th>' : ''}`;
+                const q2 = (document.getElementById('opening-search')?.value || '').trim().toLowerCase();
+                const rows = (openingSchedules[currentService] || []).filter(r => {
+                    if (!q2) return true;
+                    return ((r.date || '') + ' ' + (r.topic || '') + ' ' + (r.owner || '')).toLowerCase().includes(q2);
+                });
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="${canManageMembers() ? 4 : 3}">مفيش بنود افتتاحية لسه — ضيف أول بند من فوق.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map(r => `<tr><td style="font-weight:700;">${escapeHtmlCell(r.date || '-')}</td><td style="text-align:right; white-space:normal;">${escapeHtmlCell(r.topic || '-')}</td><td>${escapeHtmlCell(r.owner || '-')}</td>${canManageMembers() ? `<td><button class="delete-mini-btn action-mini-btn" onclick="deleteOpeningRow(${r.id})">حذف</button></td>` : ''}</tr>`).join('');
+                return;
+            }
+            const theadP = document.getElementById('opening-thead');
+            if (theadP) theadP.innerHTML = `<th>Date</th><th>التاريخ القبطي</th><th>موضوع الافتتاحية</th><th>على مين؟ (المرحلة المسؤولة)</th>`;
             const q = (document.getElementById('opening-search')?.value || '').trim().toLowerCase();
 
             const rows = openingScheduleData.map(item => {
@@ -2167,7 +2327,30 @@
             `).join('');
         }
 
+        function addOpeningRow() {
+            if (currentService === 'primary') return;
+            if (!canAddMembers()) { alert('عذراً، الإضافة متاحة فقط للمسموح لهم بالإضافة.'); return; }
+            const date = (document.getElementById('new-opening-date').value || '').trim();
+            const topic = (document.getElementById('new-opening-topic').value || '').trim();
+            const owner = (document.getElementById('new-opening-owner').value || '').trim() || '-';
+            if (!topic) { alert('اكتب موضوع الافتتاحية الأول.'); return; }
+            if (!openingSchedules[currentService]) openingSchedules[currentService] = [];
+            openingSchedules[currentService].push({ id: Date.now(), date: date || '-', topic, owner });
+            persistStateSilently();
+            document.getElementById('new-opening-date').value = '';
+            document.getElementById('new-opening-topic').value = '';
+            document.getElementById('new-opening-owner').value = '';
+            renderOpeningScheduleTable();
+        }
+        function deleteOpeningRow(rowId) {
+            if (currentService === 'primary') return;
+            if (!canManageMembers()) { alert('عذراً، الحذف متاح فقط للمسموح لهم بالحذف.'); return; }
+            if (!confirm('هتحذف بند الافتتاحية ده؟')) return;
+            openingSchedules[currentService] = (openingSchedules[currentService] || []).filter(r => Number(r.id) !== Number(rowId));
+            persistStateSilently(); renderOpeningScheduleTable();
+        }
         function backFromWorkspace() {
+            if (currentService === 'youth' && currentMode === 'students') { backToStagesMenu(); return; }
             if (currentMode === 'servants') {
                 backToStagesMenu();
             } else {
@@ -2178,8 +2361,17 @@
         function selectStageMenu(stage) {
             currentMode = 'students';
             selectedStage = stage;
+            if (currentService === 'youth') {
+                selectedGender = (stage === 'شابات') ? 'بنات' : 'بنين';
+                closeEditMemberPanel(); hideAllMenus();
+                document.getElementById('class-title').textContent = `${getStageLabel(stage)} - ${selectedGender}`;
+                document.getElementById('analysis-panel-title').textContent = `تحليل الغياب والافتقاد - ${getStageLabel(stage)} (${selectedGender})`;
+                document.getElementById('class-workspace').style.display = 'block';
+                switchClassTab('attendance'); renderAllClassViews();
+                return;
+            }
             hideAllMenus();
-            document.getElementById('gender-menu-title').textContent = `سنة ${stage} ابتدائي - اختر الفئة:`;
+            document.getElementById('gender-menu-title').textContent = `${getStageLabel(stage)} - اختر الفئة:`;
             document.getElementById('gender-menu').style.display = 'block';
         }
 
@@ -2193,8 +2385,8 @@
             selectedGender = gender;
             closeEditMemberPanel();
             hideAllMenus();
-            document.getElementById('class-title').textContent = `سنة ${selectedStage} ابتدائي - ${selectedGender}`;
-            document.getElementById('analysis-panel-title').textContent = `تحليل الغياب والافتقاد - سنة ${selectedStage} ابتدائي (${selectedGender})`;
+            document.getElementById('class-title').textContent = `${getStageLabel(selectedStage)} - ${selectedGender}`;
+            document.getElementById('analysis-panel-title').textContent = `تحليل الغياب والافتقاد - ${getStageLabel(selectedStage)} (${selectedGender})`;
             document.getElementById('class-workspace').style.display = 'block';
             switchClassTab('attendance');
             renderAllClassViews();
@@ -2210,8 +2402,8 @@
             selectedGender = 'خدام';
             closeEditMemberPanel();
             hideAllMenus();
-            document.getElementById('class-title').textContent = "مرحلة الخدام - متابعة الحضور والافتقاد";
-            document.getElementById('analysis-panel-title').textContent = "تحليل الغياب والافتقاد - مرحلة الخدام";
+            document.getElementById('class-title').textContent = `مرحلة الخدام - ${getCurrentService().label} - متابعة الحضور والافتقاد`;
+            document.getElementById('analysis-panel-title').textContent = `تحليل الغياب والافتقاد - مرحلة الخدام - ${getCurrentService().label}`;
             document.getElementById('class-workspace').style.display = 'block';
             switchClassTab('attendance');
             renderAllClassViews();
@@ -2231,9 +2423,9 @@
 
         function getCurrentClassStudents() {
             if (currentMode === 'servants') {
-                return servants;
+                return servants.filter(s => recordService(s) === currentService);
             }
-            return students.filter(s => s.stage === selectedStage && s.gender === selectedGender);
+            return students.filter(s => recordService(s) === currentService && s.stage === selectedStage && s.gender === selectedGender);
         }
 
         function toggleFridayAttendance(studentId, fridayIndex, checked) {
@@ -2268,7 +2460,7 @@
             const tbody = document.getElementById('attendance-tbody');
             const list = getCurrentClassStudents();
 
-            let headHtml = '<th class="sticky-name">الاسم</th><th>تليفون الأب</th>';
+            let headHtml = `<th class="sticky-name">الاسم</th><th>${currentMode === 'servants' ? 'رقم الخادم' : 'تليفون الأب'}</th>`;
             let visitCounter = 0;
             fridays.forEach((fDate, idx) => {
                 headHtml += `<th>جمعة ${fDate}</th>`;
@@ -2523,14 +2715,15 @@
                 tbody.innerHTML = `<tr><td colspan="5">لا يوجد أعياد ميلاد مسجلة في شهر ${selectedBirthdayMonth}.</td></tr>`;
                 return;
             }
-            tbody.innerHTML = list.map(stu => `
-                <tr>
-                    <td style="font-weight:700; text-align:right;">${stu.name}</td>
-                    <td>${stu.birthDate || "-"}</td>
-                    <td>${stu.birthMonth || "-"}</td>
-                    <td>${stu.fatherPhone || "-"}</td>
-                    <td>${stu.motherPhone || "-"}</td>
-                </tr>
+            const bThead = document.getElementById('birthdays-thead');
+            if (bThead) bThead.innerHTML = currentMode === 'servants'
+                ? `<tr><th>الاسم</th><th>تاريخ الميلاد</th><th>شهر الميلاد</th><th>رقم الخادم</th><th>واتساب الخادم</th></tr>`
+                : isStudentOwnPhoneService()
+                ? `<tr><th>الاسم</th><th>تاريخ الميلاد</th><th>شهر الميلاد</th><th>تليفون الأب</th><th>رقم المخدوم</th></tr>`
+                : `<tr><th>الاسم</th><th>تاريخ الميلاد</th><th>شهر الميلاد</th><th>تليفون الأب</th><th>تليفون الأم</th></tr>`;
+            tbody.innerHTML = list.map(stu => currentMode === 'servants' ? `
+                <tr><td style="font-weight:700; text-align:right;">${stu.name}</td><td>${stu.birthDate || "-"}</td><td>${stu.birthMonth || "-"}</td><td>${stu.fatherPhone || "-"}</td><td>${stu.fatherWhatsapp || "-"}</td></tr>` : `
+                <tr><td style="font-weight:700; text-align:right;">${stu.name}</td><td>${stu.birthDate || "-"}</td><td>${stu.birthMonth || "-"}</td><td>${stu.fatherPhone || "-"}</td><td>${stu.motherPhone || "-"}</td></tr>
             `).join('');
         }
 
@@ -2540,23 +2733,18 @@
             const tbody = document.getElementById('phones-tbody');
             const hasManage = canManageMembers();
 
+            const isServants = currentMode === 'servants';
+            const ownPhone = isStudentOwnPhoneService();
             if (thead) {
-                thead.innerHTML = `
-                    <tr>
-                        <th>الاسم</th>
-                        <th>تليفون الأب</th>
-                        <th>تليفون الأم</th>
-                        <th>واتساب الأب</th>
-                        <th>واتساب الأم</th>
-                        <th>العنوان</th>
-                        <th>ملاحظات</th>
-                        <th>أب الاعتراف</th>
-                        ${hasManage ? '<th>إدارة</th>' : ''}
-                    </tr>
+                thead.innerHTML = isServants ? `
+                    <tr><th>الاسم</th><th>رقم الخادم</th><th>واتساب الخادم</th><th>تاريخ الميلاد</th><th>العنوان</th><th>ملاحظات</th><th>أب الاعتراف</th>${hasManage ? '<th>إدارة</th>' : ''}</tr>
+                ` : ownPhone ? `
+                    <tr><th>الاسم</th><th>تليفون الأب</th><th>رقم المخدوم</th><th>واتساب الأب</th><th>واتساب المخدوم</th><th>العنوان</th><th>ملاحظات</th><th>أب الاعتراف</th>${hasManage ? '<th>إدارة</th>' : ''}</tr>
+                ` : `
+                    <tr><th>الاسم</th><th>تليفون الأب</th><th>تليفون الأم</th><th>واتساب الأب</th><th>واتساب الأم</th><th>العنوان</th><th>ملاحظات</th><th>أب الاعتراف</th>${hasManage ? '<th>إدارة</th>' : ''}</tr>
                 `;
             }
-
-            const colSpanCount = hasManage ? 9 : 8;
+            const colSpanCount = isServants ? (hasManage ? 8 : 7) : (hasManage ? 9 : 8);
             const list = getCurrentClassStudents().filter(stu => {
                 if (!q) return true;
                 return (
@@ -2571,18 +2759,9 @@
                 tbody.innerHTML = `<tr><td colspan="${colSpanCount}">لا توجد بيانات مطابقة للبحث.</td></tr>`;
                 return;
             }
-            tbody.innerHTML = list.map(stu => `
-                <tr>
-                    <td style="font-weight:700; text-align:right;">${escapeHtmlCell(stu.name)}</td>
-                    <td>${escapeHtmlCell(stu.fatherPhone || "-")}</td>
-                    <td>${escapeHtmlCell(stu.motherPhone || "-")}</td>
-                    <td>${escapeHtmlCell(stu.fatherWhatsapp || "-")}</td>
-                    <td>${escapeHtmlCell(stu.motherWhatsapp || "-")}</td>
-                    <td style="text-align:right; white-space:normal;">${escapeHtmlCell(stu.address || "-")}</td>
-                    <td>${escapeHtmlCell(stu.notes || "-")}</td>
-                    <td>${escapeHtmlCell(stu.confessionFather || "-")}</td>
-                    ${hasManage ? `<td>${renderManageActionsCell(stu.id)}</td>` : ''}
-                </tr>
+            tbody.innerHTML = list.map(stu => isServants ? `
+                <tr><td style="font-weight:700; text-align:right;">${escapeHtmlCell(stu.name)}</td><td>${escapeHtmlCell(stu.fatherPhone || "-")}</td><td>${escapeHtmlCell(stu.fatherWhatsapp || "-")}</td><td>${escapeHtmlCell(stu.birthDate || "-")}</td><td style="text-align:right; white-space:normal;">${escapeHtmlCell(stu.address || "-")}</td><td>${escapeHtmlCell(stu.notes || "-")}</td><td>${escapeHtmlCell(stu.confessionFather || "-")}</td>${hasManage ? `<td>${renderManageActionsCell(stu.id)}</td>` : ''}</tr>` : `
+                <tr><td style="font-weight:700; text-align:right;">${escapeHtmlCell(stu.name)}</td><td>${escapeHtmlCell(stu.fatherPhone || "-")}</td><td>${escapeHtmlCell(stu.motherPhone || "-")}</td><td>${escapeHtmlCell(stu.fatherWhatsapp || "-")}</td><td>${escapeHtmlCell(stu.motherWhatsapp || "-")}</td><td style="text-align:right; white-space:normal;">${escapeHtmlCell(stu.address || "-")}</td><td>${escapeHtmlCell(stu.notes || "-")}</td><td>${escapeHtmlCell(stu.confessionFather || "-")}</td>${hasManage ? `<td>${renderManageActionsCell(stu.id)}</td>` : ''}</tr>
             `).join('');
         }
 
