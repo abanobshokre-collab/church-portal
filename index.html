@@ -589,7 +589,7 @@
             </div>
             <div class="header-controls">
                 <button id="export-excel-btn" class="excel-btn" style="display: none;" onclick="exportAllDataToExcel()">تصدير داتا كل المراحل (Excel)</button>
-                <div class="sync-badge" id="sync-status"><span class="dot"></span><span id="sync-status-text">جاري الاتصال بالسحابة...</span></div>
+                <div class="sync-badge" id="sync-status"><span id="app-version" style="margin-inline-start:8px; opacity:.75; font-weight:600;">إصدار 2.5 - دمج السحابة</span><span class="dot"></span><span id="sync-status-text">جاري الاتصال بالسحابة...</span></div>
                 <div class="user-badge" id="current-user-badge">المستخدم: -</div>
             </div>
         </div>
@@ -1678,8 +1678,12 @@
             }
         }
         let cloudPushInFlight = false;
+        let cloudPending = false;
         function pushToCloud() {
             if (!initCloud()) return Promise.resolve(false);
+            // لو فيه حفظ سحابي شغال، متبدأش واحد جديد فوقه - سجّل إن فيه تعديل معلّق وبس
+            // (ده اللي كان بيخلي الحالة تفضل "جاري الحفظ" للأبد: حفظات كتير فوق بعض)
+            if (cloudPushInFlight) { cloudPending = true; return Promise.resolve(false); }
             lastLocalUpdatedAt = Date.now();
             const payload = {
                 students: serializeForCloud(students),
@@ -1696,17 +1700,21 @@
                 cloudPushInFlight = false;
                 if (res === '__TIMEOUT__') {
                     window.__lastCloudError = 'TIMEOUT - انتهت مهلة 10 ثواني';
-                    setSyncStatus('انتهت مهلة الحفظ الأونلاين - تحقق من النت و Rules', 'error');
+                    setSyncStatus('تم الحفظ محلياً ✓ - الأونلاين معلق (تحقق من النت و Rules)', 'error');
+                    if (cloudPending) { cloudPending = false; setTimeout(pushToCloud, 2000); }
                     return false;
                 }
                 setSyncStatus('تم الحفظ أونلاين ✓', 'online');
+                if (cloudPending) { cloudPending = false; setTimeout(pushToCloud, 300); }
                 return true;
             }).catch((err) => {
                 cloudPushInFlight = false;
                 console.warn('Cloud save failed', err);
                 const reason = (err && (err.code || err.message)) || 'خطأ غير معروف';
                 window.__lastCloudError = reason;
-                setSyncStatus('فشل الحفظ الأونلاين (' + reason + ')', 'error');
+                // المحلي اتحفظ خلاص - المشكلة في السحابة بس، مش في الداتا
+                setSyncStatus('تم الحفظ محلياً ✓ - فشل الأونلاين (' + reason + ')', 'error');
+                if (cloudPending) { cloudPending = false; setTimeout(pushToCloud, 2000); }
                 return false;
             });
         }
@@ -1720,12 +1728,30 @@
             // لو الداتا الجاية من غير updatedAt (صيغة قديمة) وإحنا عندنا تعديلات محلية -> تجاهلها برضه
             if (lastLocalUpdatedAt && (!data.updatedAt || data.updatedAt < lastLocalUpdatedAt)) return false;
             let changed = false;
+            // لو عندنا تعديلات محلية أحدث من اللقطة الجاية (مثلاً اسم اتضاف من ثواني ووصلت لقطة قديمة)،
+            // متمسحش الأسماء المحلية اللي مش موجودة في اللقطة - ادمجها بدل الاستبدال الكامل.
+            // ده اللي كان بيخلي الاسم الجديد يختفي من كشف ثانوي/شباب بعد إضافته.
+            const keepLocalOnly = lastLocalUpdatedAt >= (data.updatedAt || 0) && lastLocalUpdatedAt > 0;
             if (data.students && Object.keys(data.students).length > 0) {
-                students = deserializeFromCloud(listFromCloud(data.students), (item) => ({ service: item.service || 'primary' }));
+                const incoming = deserializeFromCloud(listFromCloud(data.students), (item) => ({ service: item.service || 'primary' }));
+                if (keepLocalOnly) {
+                    const incomingIds = new Set(incoming.map(s => Number(s.id)));
+                    const localOnly = students.filter(s => !incomingIds.has(Number(s.id)));
+                    students = [...incoming, ...localOnly];
+                } else {
+                    students = incoming;
+                }
                 changed = true;
             }
             if (data.servants && Object.keys(data.servants).length > 0) {
-                servants = deserializeFromCloud(listFromCloud(data.servants), (item) => ({ stage: "servants", gender: "خدام", service: item.service || 'primary' }));
+                const incomingSv = deserializeFromCloud(listFromCloud(data.servants), (item) => ({ stage: "servants", gender: "خدام", service: item.service || 'primary' }));
+                if (keepLocalOnly) {
+                    const incomingSvIds = new Set(incomingSv.map(s => Number(s.id)));
+                    const localOnlySv = servants.filter(s => !incomingSvIds.has(Number(s.id)));
+                    servants = [...incomingSv, ...localOnlySv];
+                } else {
+                    servants = incomingSv;
+                }
                 changed = true;
             }
             if (data.openingSchedules && typeof data.openingSchedules === 'object') {
@@ -1774,19 +1800,81 @@
             });
         }
 
-        function persistStateSilently() {
-            let localOk = true;
-            try {
-                const payload = { students, servants, openingSchedules, updatedAt: Date.now() };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            } catch (err) {
-                // التخزين المحلي محظور أو مليان: متوقفش الحفظ الأونلاين بسببه
-                localOk = false;
-                console.warn('Local save failed, will rely on cloud', err);
+        // بديل للتخزين المحلي: IndexedDB بيشتغل حتى لو المتصفح حاظر localStorage
+        function idbSave(payload) {
+            return new Promise((resolve) => {
+                try {
+                    const req = indexedDB.open('portalDB', 1);
+                    req.onupgradeneeded = () => { try { req.result.createObjectStore('data'); } catch (e) {} };
+                    req.onsuccess = () => {
+                        try {
+                            const tx = req.result.transaction('data', 'readwrite');
+                            tx.objectStore('data').put(payload, 'portal');
+                            tx.oncomplete = () => resolve(true);
+                            tx.onerror = () => resolve(false);
+                        } catch (e) { resolve(false); }
+                    };
+                    req.onerror = () => resolve(false);
+                } catch (e) { resolve(false); }
+            });
+        }
+        function idbLoad() {
+            return new Promise((resolve) => {
+                try {
+                    const req = indexedDB.open('portalDB', 1);
+                    req.onupgradeneeded = () => { try { req.result.createObjectStore('data'); } catch (e) {} };
+                    req.onsuccess = () => {
+                        try {
+                            const tx = req.result.transaction('data', 'readonly');
+                            const getReq = tx.objectStore('data').get('portal');
+                            getReq.onsuccess = () => resolve(getReq.result || null);
+                            getReq.onerror = () => resolve(null);
+                        } catch (e) { resolve(null); }
+                    };
+                    req.onerror = () => resolve(null);
+                } catch (e) { resolve(null); }
+            });
+        }
+        function applyStoredParsed(parsed) {
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                students = parsed.map(item => hydrateRecord(item, { service: item.service || 'primary' }));
+                servants = hydrateServants();
+            } else if (parsed && typeof parsed === 'object') {
+                if (Array.isArray(parsed.students) && parsed.students.length > 0) {
+                    students = parsed.students.map(item => hydrateRecord(item, { service: item.service || 'primary' }));
+                }
+                if (parsed.openingSchedules && typeof parsed.openingSchedules === 'object') {
+                    if (Array.isArray(parsed.openingSchedules.secondary)) openingSchedules.secondary = parsed.openingSchedules.secondary;
+                    if (Array.isArray(parsed.openingSchedules.youth)) openingSchedules.youth = parsed.openingSchedules.youth;
+                }
+                if (Array.isArray(parsed.servants) && parsed.servants.length > 0) {
+                    servants = parsed.servants.map(item => hydrateRecord(item, { stage: "servants", gender: "خدام", service: item.service || 'primary' }));
+                }
             }
-            // حفظ أونلاين فوري (مش debounced) عشان المستمع ميرجعش داتا قديمة ويمسح التعديل
+        }
+        // حفظ محلي: localStorage أولاً، ولو محظور/فشل -> IndexedDB. بيرجع {ok, method, err}
+        async function saveLocally() {
+            const payload = { students, servants, openingSchedules, updatedAt: Date.now() };
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                return { ok: true, method: 'localStorage', err: '' };
+            } catch (err) {
+                const localErr = (err && (err.name || err.message)) || String(err);
+                const idbOk = await idbSave(payload);
+                if (idbOk) return { ok: true, method: 'IndexedDB', err: localErr };
+                return { ok: false, method: '', err: localErr };
+            }
+        }
+
+        function persistStateSilently() {
+            // المحلي هو الأساس: احفظه الأول وبلّغ المستخدم فوراً، والسحابة تشتغل في الخلفية
+            // ومستحيل تعلّق الواجهة أو تمنع الحفظ تاني
+            saveLocally().then((res) => {
+                if (res.ok) setSyncStatus('تم الحفظ محلياً ✓ (' + res.method + ')', 'online');
+                else console.warn('Local save failed', res.err);
+            });
             if (!isApplyingRemote) { lastLocalUpdatedAt = Date.now(); pushToCloud(); }
-            return localOk;
+            return true;
         }
 
         function downloadBackup(reason) {
@@ -1823,39 +1911,31 @@
         }
 
         async function saveToStorage() {
-            let localOk = true;
-            let localErr = "";
-            try {
-                const payload = { students, servants, openingSchedules, updatedAt: Date.now() };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            } catch (err) {
-                localOk = false;
-                localErr = (err && (err.name || err.message)) || String(err);
-                console.warn('Local save failed', err);
-            }
-            // جرّب الأونلاين حتى لو المحلي فشل - واحد فيهم كفاية
-            let cloudOk = false;
-            if (initCloud()) {
-                cloudOk = await pushToCloud();
-            }
-            if (localOk && cloudOk) {
-                alert("تم حفظ البيانات بنجاح (محلي + أونلاين).");
-            } else if (cloudOk) {
-                alert("تم حفظ البيانات أونلاين ✓ (التخزين المحلي غير متاح في المتصفح: " + localErr + ")");
-            } else if (localOk) {
-                alert("تم حفظ البيانات محلياً فقط.\nالسبب الأونلاين: افتح Firebase Console > Realtime Database > Rules وخليها:\n{ \"rules\": { \".read\": true, \".write\": true } }");
+            // احفظ محلياً أولاً (localStorage أو IndexedDB) وبلّغ فوراً - متستناش السحابة
+            const res = await saveLocally();
+            if (res.ok) {
+                alert("تم حفظ البيانات بنجاح (" + res.method + ") ✓\nالسحابة هتكمل في الخلفية، ولو فشلت هتظهر رسالتها فوق من غير ما تضيع الداتا.");
             } else {
                 const cloudErr = window.__lastCloudError || "انتهت المهلة أو السحابة مرفوضة";
-                downloadBackup("فشل الحفظ محلي + أونلاين | محلي: " + localErr + " | أونلاين: " + cloudErr);
-                alert("تعذر الحفظ محلياً وأونلاين، ونزلتلك نسخة احتياطية بالداتا (ملف JSON) عشان متضيعش.\n\nمحلي: " + localErr + "\nأونلاين: " + cloudErr + "\n\nلو أونلاين PERMISSION_DENIED: افتح Firebase Console > Realtime Database > Rules وخليها:\n{ \"rules\": { \".read\": true, \".write\": true } } وبعدين Publish");
+                downloadBackup("فشل الحفظ محلي + أونلاين | محلي: " + res.err + " | أونلاين: " + cloudErr);
+                alert("تعذر الحفظ محلياً وأونلاين، ونزلتلك نسخة احتياطية بالداتا (ملف JSON) عشان متضيعش.\n\nمحلي: " + res.err + "\nأونلاين: " + cloudErr + "\n\nلو أونلاين PERMISSION_DENIED: افتح Firebase Console > Realtime Database > Rules وخليها:\n{ \"rules\": { \".read\": true, \".write\": true } } وبعدين Publish");
+                return;
             }
+            // السحابة في الخلفية من غير انتظار
+            pushToCloud();
         }
 
         function loadFromStorage() {
             startCloudListener();
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
+                if (!raw) {
+                    // مفيش داتا في localStorage؟ جرّب IndexedDB (البديل اللي بنحفظ فيه لو localStorage محظور)
+                    idbLoad().then((payload) => {
+                        if (payload) { applyStoredParsed(payload); renderAllClassViews(); }
+                    });
+                    return;
+                }
                 const parsed = JSON.parse(raw);
 
                 if (Array.isArray(parsed) && parsed.length > 0) {
@@ -1885,6 +1965,7 @@
                 return;
             }
             localStorage.removeItem(STORAGE_KEY);
+            idbSave(null);
             students = hydrateStudents();
             servants = hydrateServants();
             if (initCloud()) {
@@ -1971,8 +2052,7 @@
             }
 
             persistStateSilently();
-            renderAllClassViews();
-
+            // امسح الخانات الأول وبعدين ارسم: لو الرسم وقف لأي سبب، الإضافة تكون خلصت والخانات اتمسحت
             nameInput.value = "";
             fatherPhoneInput.value = "";
             motherPhoneInput.value = "";
@@ -1980,6 +2060,9 @@
             birthDateInput.value = "";
             addressInput.value = "";
             notesInput.value = "";
+
+            try { renderAllClassViews(); }
+            catch (e) { console.warn('Render after add failed', e); }
 
             alert(`تمت إضافة "${fullName}" تلقائيًا في كشف الغياب والافتقاد والتحليل والبيانات وأعياد الميلاد.`);
         }
@@ -2841,11 +2924,27 @@
         startCloudListener();
 
         function renderAllClassViews() {
-            renderAttendanceTab();
-            renderAnalysisTab();
-            renderBirthdaysTab();
-            renderPhonesTab();
+            // كل كشف لوحده في try/catch: لو كشف وقف بخطأ، الباقي يكمل والإضافة متتأثرش
+            const tabs = [
+                ['الحضور', renderAttendanceTab],
+                ['التحليل', renderAnalysisTab],
+                ['أعياد الميلاد', renderBirthdaysTab],
+                ['التليفونات', renderPhonesTab]
+            ];
+            tabs.forEach(([label, fn]) => {
+                try { fn(); }
+                catch (e) {
+                    console.warn('Render failed (' + label + ')', e);
+                    setSyncStatus('تنبيه: كشف ' + label + ' وقف بخطأ (' + (e && e.message) + ') - الداتا اتحفظت', 'error');
+                }
+            });
         }
+        // أي خطأ غير متوقع في أي حتة يظهر في شريط الحالة بدل ما يسكت
+        window.addEventListener('error', function (ev) {
+            const msg = (ev && ev.message) || 'خطأ غير معروف';
+            console.warn('Global error', ev);
+            setSyncStatus('خطأ: ' + msg, 'error');
+        });
     </script>
 </body>
 </html>
