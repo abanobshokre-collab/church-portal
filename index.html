@@ -804,6 +804,7 @@
                     <span id="attendance-panel-label" style="font-size: 11px; font-weight: 700;">كشف الحضور أيام الجمعة (صف الأيام ثابت أثناء النزول - زر افتقاد كل 3 جمع)</span>
                     <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                         <button onclick="saveToStorage()">حفظ البيانات</button>
+                        <button class="secondary-btn" onclick="diagnoseSave()">تشخيص الحفظ</button>
                         <button id="reset-data-btn" class="secondary-btn" onclick="resetLocalData()">إعادة ضبط البيانات</button>
                     </div>
                 </div>
@@ -1676,8 +1677,9 @@
                 return false;
             }
         }
+        let cloudPushInFlight = false;
         function pushToCloud() {
-            if (!initCloud()) return;
+            if (!initCloud()) return Promise.resolve(false);
             lastLocalUpdatedAt = Date.now();
             const payload = {
                 students: serializeForCloud(students),
@@ -1685,13 +1687,27 @@
                 openingSchedules: openingSchedules,
                 updatedAt: lastLocalUpdatedAt
             };
+            // حدّث الـ hash قبل الرفع: صدى السحابة اللي جاي بنفس الداتا يتجاهل، وميضيعش التعديل
             lastCloudHash = getPayloadHash({ students: payload.students, servants: payload.servants, openingSchedules: payload.openingSchedules });
             setSyncStatus('جاري الحفظ أونلاين...', '');
-            cloudRef.set(payload).then(() => {
+            cloudPushInFlight = true;
+            const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve('__TIMEOUT__'), 10000));
+            return Promise.race([cloudRef.set(payload), timeoutPromise]).then((res) => {
+                cloudPushInFlight = false;
+                if (res === '__TIMEOUT__') {
+                    window.__lastCloudError = 'TIMEOUT - انتهت مهلة 10 ثواني';
+                    setSyncStatus('انتهت مهلة الحفظ الأونلاين - تحقق من النت و Rules', 'error');
+                    return false;
+                }
                 setSyncStatus('تم الحفظ أونلاين ✓', 'online');
+                return true;
             }).catch((err) => {
+                cloudPushInFlight = false;
                 console.warn('Cloud save failed', err);
-                setSyncStatus('فشل الحفظ الأونلاين - محفوظ محلياً', 'error');
+                const reason = (err && (err.code || err.message)) || 'خطأ غير معروف';
+                window.__lastCloudError = reason;
+                setSyncStatus('فشل الحفظ الأونلاين (' + reason + ')', 'error');
+                return false;
             });
         }
         function pushToCloudDebounced() {
@@ -1701,7 +1717,8 @@
         function applyCloudData(data) {
             if (!data || typeof data !== 'object') return false;
             // داتا قديمة رجعت من السحابة بعد تعديل محلي أحدث -> تجاهلها عشان متضيعش التعديل
-            if (data.updatedAt && lastLocalUpdatedAt && data.updatedAt < lastLocalUpdatedAt) return false;
+            // لو الداتا الجاية من غير updatedAt (صيغة قديمة) وإحنا عندنا تعديلات محلية -> تجاهلها برضه
+            if (lastLocalUpdatedAt && (!data.updatedAt || data.updatedAt < lastLocalUpdatedAt)) return false;
             let changed = false;
             if (data.students && Object.keys(data.students).length > 0) {
                 students = deserializeFromCloud(listFromCloud(data.students), (item) => ({ service: item.service || 'primary' }));
@@ -1730,6 +1747,11 @@
                     return;
                 }
                 const incomingHash = getPayloadHash({ students: data.students, servants: data.servants, openingSchedules: data.openingSchedules });
+                // في رفع محلي شغال: أي داتا جاية من السحابة دلوقتي قديمة، متطبقهاش
+                if (cloudPushInFlight && incomingHash !== lastCloudHash) {
+                    setSyncStatus('جاري الحفظ أونلاين...', '');
+                    return;
+                }
                 if (incomingHash === lastCloudHash) {
                     setSyncStatus('متصل - محدّث أونلاين ✓', 'online');
                     return;
@@ -1753,28 +1775,79 @@
         }
 
         function persistStateSilently() {
+            let localOk = true;
             try {
-                const payload = { students, servants, openingSchedules };
+                const payload = { students, servants, openingSchedules, updatedAt: Date.now() };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
             } catch (err) {
-                // تجاهل خطأ التخزين الصامت
+                // التخزين المحلي محظور أو مليان: متوقفش الحفظ الأونلاين بسببه
+                localOk = false;
+                console.warn('Local save failed, will rely on cloud', err);
             }
-            // حفظ أونلاين في الخلفية - شغال في كل الكشوفات (ابتدائي / ثانوي / شباب / خدام)
-            if (!isApplyingRemote) { lastLocalUpdatedAt = Date.now(); pushToCloudDebounced(); }
+            // حفظ أونلاين فوري (مش debounced) عشان المستمع ميرجعش داتا قديمة ويمسح التعديل
+            if (!isApplyingRemote) { lastLocalUpdatedAt = Date.now(); pushToCloud(); }
+            return localOk;
         }
 
-        function saveToStorage() {
+        function downloadBackup(reason) {
             try {
-                const payload = { students, servants, openingSchedules };
+                const data = { students, servants, openingSchedules, updatedAt: Date.now(), reason: reason || '' };
+                const blob = new Blob(["\ufeff" + JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "نسخة_احتياطية_البورتال_" + new Date().toISOString().slice(0, 10) + ".json";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                return true;
+            } catch (e) { console.warn('Backup download failed', e); return false; }
+        }
+        function diagnoseSave() {
+            const results = [];
+            try {
+                localStorage.setItem('__test__', '1');
+                localStorage.removeItem('__test__');
+                results.push("التخزين المحلي: شغال ✓");
+            } catch (e) {
+                results.push("التخزين المحلي: فشل ✗ (" + (e && (e.name || e.message)) + ") - افتح الملف في متصفح عادي مش من جوه معاينة");
+            }
+            if (typeof firebase === 'undefined') {
+                results.push("مكتبة Firebase: متحملتش ✗ - مفيش إنترنت أو المتصفح حاظر سكربتات جوجل");
+            } else {
+                results.push("مكتبة Firebase: اتحملت ✓");
+            }
+            if (window.__lastCloudError) results.push("آخر خطأ أونلاين: " + window.__lastCloudError);
+            alert("تشخيص الحفظ:\n\n" + results.join("\n") + "\n\nلو آخر خطأ PERMISSION_DENIED يبقى الـ Rules مقفولة:\nFirebase Console > Realtime Database > Rules > خليها { \".read\": true, \".write\": true } > Publish");
+        }
+
+        async function saveToStorage() {
+            let localOk = true;
+            let localErr = "";
+            try {
+                const payload = { students, servants, openingSchedules, updatedAt: Date.now() };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-                if (initCloud()) {
-                    pushToCloud();
-                    alert("تم حفظ البيانات بنجاح (محلي + أونلاين).");
-                } else {
-                    alert("تم حفظ البيانات محلياً فقط (تعذر الاتصال بالسحابة).");
-                }
             } catch (err) {
-                alert("تعذر الحفظ.");
+                localOk = false;
+                localErr = (err && (err.name || err.message)) || String(err);
+                console.warn('Local save failed', err);
+            }
+            // جرّب الأونلاين حتى لو المحلي فشل - واحد فيهم كفاية
+            let cloudOk = false;
+            if (initCloud()) {
+                cloudOk = await pushToCloud();
+            }
+            if (localOk && cloudOk) {
+                alert("تم حفظ البيانات بنجاح (محلي + أونلاين).");
+            } else if (cloudOk) {
+                alert("تم حفظ البيانات أونلاين ✓ (التخزين المحلي غير متاح في المتصفح: " + localErr + ")");
+            } else if (localOk) {
+                alert("تم حفظ البيانات محلياً فقط.\nالسبب الأونلاين: افتح Firebase Console > Realtime Database > Rules وخليها:\n{ \"rules\": { \".read\": true, \".write\": true } }");
+            } else {
+                const cloudErr = window.__lastCloudError || "انتهت المهلة أو السحابة مرفوضة";
+                downloadBackup("فشل الحفظ محلي + أونلاين | محلي: " + localErr + " | أونلاين: " + cloudErr);
+                alert("تعذر الحفظ محلياً وأونلاين، ونزلتلك نسخة احتياطية بالداتا (ملف JSON) عشان متضيعش.\n\nمحلي: " + localErr + "\nأونلاين: " + cloudErr + "\n\nلو أونلاين PERMISSION_DENIED: افتح Firebase Console > Realtime Database > Rules وخليها:\n{ \"rules\": { \".read\": true, \".write\": true } } وبعدين Publish");
             }
         }
 
