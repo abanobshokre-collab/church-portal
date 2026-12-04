@@ -1411,7 +1411,12 @@
             const isS = currentMode === 'servants';
             document.querySelectorAll('label[for="new-member-father-phone"]').forEach(l => l.textContent = isS ? 'رقم الخادم' : 'تليفون الأب');
             document.querySelectorAll('label[for="edit-member-father-phone"]').forEach(l => l.textContent = isS ? 'رقم الخادم' : 'تليفون الأب');
-            document.querySelectorAll('label[for="new-member-mother-phone"], label[for="edit-member-mother-phone"]').forEach(l => { if (l.parentElement) l.parentElement.style.display = isS ? 'none' : 'block'; });
+            document.querySelectorAll('label[for="new-member-mother-phone"], label[for="edit-member-mother-phone"]').forEach(l => {
+                if (!l.parentElement) return;
+                if (isS) { l.parentElement.style.display = 'none'; return; }
+                l.parentElement.style.display = 'block';
+                l.textContent = isStudentOwnPhoneService() ? 'رقم المخدوم' : 'تليفون الأم';
+            });
         }
         function updateAddMemberPanelUI() {
             const panel = document.getElementById('add-member-panel');
@@ -1859,9 +1864,9 @@
                                 <th>الفئة</th>
                                 <th>الاسم</th>
                                 <th>تليفون الأب / رقم الخادم</th>
-                                <th>تليفون الأم (مخدومين فقط)</th>
+                                <th>تليفون الأم / رقم المخدوم (ثانوي وشباب)</th>
                                 <th>واتساب الأب / واتساب الخادم</th>
-                                <th>واتساب الأم (مخدومين فقط)</th>
+                                <th>واتساب الأم / واتساب المخدوم (ثانوي وشباب)</th>
                                 <th>تاريخ الميلاد</th>
                                 <th>شهر الميلاد</th>
                                 <th>العنوان</th>
@@ -1953,6 +1958,7 @@
             updateServicesCounts();
         }
         function canAccessRestrictedServices() { return isNormalizedUserAllowed(['admin', '0']); }
+        function isStudentOwnPhoneService() { return (currentService === 'secondary' || currentService === 'youth') && currentMode === 'students'; }
         function updateServicesCounts() {
             const restrictedVisible = canAccessRestrictedServices();
             ['secondary','youth'].forEach(k => { const card = document.getElementById('service-card-' + k); if (card) card.style.display = restrictedVisible ? 'block' : 'none'; });
@@ -2520,6 +2526,8 @@
             const bThead = document.getElementById('birthdays-thead');
             if (bThead) bThead.innerHTML = currentMode === 'servants'
                 ? `<tr><th>الاسم</th><th>تاريخ الميلاد</th><th>شهر الميلاد</th><th>رقم الخادم</th><th>واتساب الخادم</th></tr>`
+                : isStudentOwnPhoneService()
+                ? `<tr><th>الاسم</th><th>تاريخ الميلاد</th><th>شهر الميلاد</th><th>تليفون الأب</th><th>رقم المخدوم</th></tr>`
                 : `<tr><th>الاسم</th><th>تاريخ الميلاد</th><th>شهر الميلاد</th><th>تليفون الأب</th><th>تليفون الأم</th></tr>`;
             tbody.innerHTML = list.map(stu => currentMode === 'servants' ? `
                 <tr><td style="font-weight:700; text-align:right;">${stu.name}</td><td>${stu.birthDate || "-"}</td><td>${stu.birthMonth || "-"}</td><td>${stu.fatherPhone || "-"}</td><td>${stu.fatherWhatsapp || "-"}</td></tr>` : `
@@ -2534,9 +2542,12 @@
             const hasManage = canManageMembers();
 
             const isServants = currentMode === 'servants';
+            const ownPhone = isStudentOwnPhoneService();
             if (thead) {
                 thead.innerHTML = isServants ? `
                     <tr><th>الاسم</th><th>رقم الخادم</th><th>واتساب الخادم</th><th>تاريخ الميلاد</th><th>العنوان</th><th>ملاحظات</th><th>أب الاعتراف</th>${hasManage ? '<th>إدارة</th>' : ''}</tr>
+                ` : ownPhone ? `
+                    <tr><th>الاسم</th><th>تليفون الأب</th><th>رقم المخدوم</th><th>واتساب الأب</th><th>واتساب المخدوم</th><th>العنوان</th><th>ملاحظات</th><th>أب الاعتراف</th>${hasManage ? '<th>إدارة</th>' : ''}</tr>
                 ` : `
                     <tr><th>الاسم</th><th>تليفون الأب</th><th>تليفون الأم</th><th>واتساب الأب</th><th>واتساب الأم</th><th>العنوان</th><th>ملاحظات</th><th>أب الاعتراف</th>${hasManage ? '<th>إدارة</th>' : ''}</tr>
                 `;
