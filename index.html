@@ -1647,8 +1647,14 @@
             return arr.map(v => (v === null || v === undefined || String(v).trim() === "") ? null : String(v));
         }
         function serializeForCloud(list) {
-            // شبكة أمان: Firebase بيرفض set() لو فيه أي undefined - JSON round-trip بيشيل أي undefined من كل المستويات
-            return (list || []).map(rec => JSON.parse(JSON.stringify({ ...rec, visits: visitsToCloud(rec.visits) })));
+            const cleanList = (list || []).map(rec => {
+                const copy = { ...rec, visits: visitsToCloud(rec.visits) };
+                Object.keys(copy).forEach(k => {
+                    if (copy[k] === undefined) delete copy[k];
+                });
+                return copy;
+            });
+            return JSON.parse(JSON.stringify(cleanList));
         }
         function deserializeFromCloud(list, extraPropsFn) {
             return (list || []).map(item => {
@@ -1682,18 +1688,22 @@
         let cloudPending = false;
         function pushToCloud() {
             if (!initCloud()) return Promise.resolve(false);
-            // لو فيه حفظ سحابي شغال، متبدأش واحد جديد فوقه - سجّل إن فيه تعديل معلّق وبس
-            // (ده اللي كان بيخلي الحالة تفضل "جاري الحفظ" للأبد: حفظات كتير فوق بعض)
             if (cloudPushInFlight) { cloudPending = true; return Promise.resolve(false); }
             lastLocalUpdatedAt = Date.now();
+            const cleanStudents = serializeForCloud(students);
+            const cleanServants = serializeForCloud(servants);
+            const cleanOpening = JSON.parse(JSON.stringify(openingSchedules || { secondary: [], youth: [] }));
             const payload = {
-                students: serializeForCloud(students),
-                servants: serializeForCloud(servants),
-                openingSchedules: openingSchedules,
+                students: cleanStudents,
+                servants: cleanServants,
+                openingSchedules: cleanOpening,
                 updatedAt: lastLocalUpdatedAt
             };
-            // حدّث الـ hash قبل الرفع: صدى السحابة اللي جاي بنفس الداتا يتجاهل، وميضيعش التعديل
-            lastCloudHash = getPayloadHash({ students: payload.students, servants: payload.servants, openingSchedules: payload.openingSchedules });
+            const nextHash = getPayloadHash({
+                students: cleanStudents,
+                servants: cleanServants,
+                openingSchedules: cleanOpening
+            });
             setSyncStatus('جاري الحفظ أونلاين...', '');
             cloudPushInFlight = true;
             const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve('__TIMEOUT__'), 10000));
@@ -1705,6 +1715,8 @@
                     if (cloudPending) { cloudPending = false; setTimeout(pushToCloud, 2000); }
                     return false;
                 }
+                lastCloudHash = nextHash;
+                window.__lastCloudError = '';
                 setSyncStatus('تم الحفظ أونلاين ✓', 'online');
                 if (cloudPending) { cloudPending = false; setTimeout(pushToCloud, 300); }
                 return true;
@@ -1713,7 +1725,6 @@
                 console.warn('Cloud save failed', err);
                 const reason = (err && (err.code || err.message)) || 'خطأ غير معروف';
                 window.__lastCloudError = reason;
-                // المحلي اتحفظ خلاص - المشكلة في السحابة بس، مش في الداتا
                 setSyncStatus('تم الحفظ محلياً ✓ - فشل الأونلاين (' + reason + ')', 'error');
                 if (cloudPending) { cloudPending = false; setTimeout(pushToCloud, 2000); }
                 return false;
@@ -2026,7 +2037,7 @@
 
             const newRecord = hydrateRecord({
                 id: newId,
-                userCode: "-",
+                userCode: isServantsMode ? "-" : "",
                 service: currentService,
                 stage: isServantsMode ? "servants" : selectedStage,
                 gender: isServantsMode ? "خدام" : selectedGender,
