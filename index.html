@@ -1647,7 +1647,8 @@
             return arr.map(v => (v === null || v === undefined || String(v).trim() === "") ? null : String(v));
         }
         function serializeForCloud(list) {
-            return (list || []).map(rec => ({ ...rec, visits: visitsToCloud(rec.visits) }));
+            // شبكة أمان: Firebase بيرفض set() لو فيه أي undefined - JSON round-trip بيشيل أي undefined من كل المستويات
+            return (list || []).map(rec => JSON.parse(JSON.stringify({ ...rec, visits: visitsToCloud(rec.visits) })));
         }
         function deserializeFromCloud(list, extraPropsFn) {
             return (list || []).map(item => {
@@ -2025,7 +2026,7 @@
 
             const newRecord = hydrateRecord({
                 id: newId,
-                userCode: isServantsMode ? "-" : undefined,
+                userCode: "-",
                 service: currentService,
                 stage: isServantsMode ? "servants" : selectedStage,
                 gender: isServantsMode ? "خدام" : selectedGender,
