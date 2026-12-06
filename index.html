@@ -16,7 +16,7 @@
 
         body {
             margin: 0;
-            padding: 12px;
+            padding: 8px;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             font-size: 11.5px;
             line-height: 1.38;
@@ -45,8 +45,9 @@
         }
 
         #main-dashboard {
-            max-width: 1380px;
+            max-width: none;
             display: none;
+            align-self: flex-start;
         }
 
         .header-bar {
@@ -581,6 +582,37 @@
     </div>
 
     <div id="main-dashboard">
+        <div id="user-manager-panel" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;overflow:auto;padding:16px;">
+            <div style="background:#fff;max-width:760px;margin:20px auto;border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <h3 style="margin:0;">👥 إدارة اليوزرات والصلاحيات</h3>
+                    <button class="secondary-btn" onclick="closeUserManager()">✖ إغلاق</button>
+                </div>
+                <p id="um-scope-note" style="font-size:12.5px;color:#475569;margin:8px 0 0;"></p>
+                <h4 style="margin:16px 0 6px;">اليوزرات الحالية</h4>
+                <div id="um-users-list" style="max-height:190px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:8px;"></div>
+                <h4 style="margin:16px 0 6px;" id="um-form-title">يوزر جديد</h4>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <label>اسم المستخدم (الرقم) <input id="um-username" type="text" placeholder="مثال: 42" style="width:100%;"></label>
+                    <label>الاسم <input id="um-name" type="text" placeholder="اسم الخادم" style="width:100%;"></label>
+                    <label>كلمة المرور <input id="um-password" type="text" placeholder="كلمة المرور" style="width:100%;"></label>
+                    <div style="display:flex;align-items:end;gap:6px;flex-wrap:wrap;">
+                        <button class="secondary-btn" onclick="umNewUser()">➕ يوزر جديد</button>
+                        <button class="secondary-btn" onclick="umFillCurrentScope()">↺ رجّع إعدادات المكان ده</button>
+                    </div>
+                </div>
+                <div id="um-services-form" style="margin-top:12px;"></div>
+                <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin-top:12px;">
+                    <b>📋 الخدمات المفتوحة لليوزر ده:</b>
+                    <div id="um-summary" style="font-size:13px;margin-top:4px;white-space:pre-line;">—</div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+                    <button class="primary-btn" onclick="umSaveUser()">💾 حفظ اليوزر</button>
+                    <button class="secondary-btn" style="color:#dc2626;" onclick="umDeleteUser()">🗑 حذف اليوزر</button>
+                </div>
+                <p style="font-size:11.5px;color:#64748b;margin:10px 0 0;">Admin و 0 ليهم كل حاجة دايمًا ومينفعش يتقفلوا. اليوزر الجديد بيشتغل على نفس الجهاز فورًا، وعلى باقي الأجهزة بعد أول دخول بأي حساب قديم عشان يسحب التحديث من السحابة.</p>
+            </div>
+        </div>
         <div class="header-bar">
             <div>
                 <h2 id="dashboard-title">بورتال الكنيسة - الخدمات 2026</h2>
@@ -595,9 +627,12 @@
         </div>
 
         <div id="services-menu">
-            <h3>اختر الخدمة:</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <h3 style="margin:0;">اختر الخدمة:</h3>
+                <button class="manage-users-btn secondary-btn" style="display:none;" onclick="openUserManager('all')">👥 إدارة اليوزرات والصلاحيات</button>
+            </div>
             <div class="services-grid">
-                <div class="service-card primary" onclick="selectService('primary')">
+                <div class="service-card primary" id="service-card-primary" onclick="selectService('primary')">
                     <span class="service-emoji">📖</span>
                     <h3>خدمة ابتدائي</h3>
                     <p>مراحل 3 و 4 و 5 و 6 — بنين وبنات</p>
@@ -623,6 +658,7 @@
             <div class="grid-4" id="stages-buttons"></div>
             <div class="home-extra-actions">
                 <button class="opening-btn" id="opening-menu-btn" onclick="openOpeningSection()">الافتتاحية</button>
+                <button class="manage-users-btn secondary-btn" style="display:none;" onclick="openUserManager('service')">👥 إدارة يوزرات الخدمة دي</button>
                 <div id="servants-stage-box" style="display: none;">
                     <button id="servants-stage-btn" class="servant-btn" onclick="openServantsSection()">مرحلة الخدام</button>
                 </div>
@@ -670,16 +706,20 @@
         <div id="gender-menu" class="content-section">
             <h3 id="gender-menu-title">اختر الفئة</h3>
             <div class="grid-2">
-                <button class="gender-btn" onclick="openStageClass('بنين')">بنين</button>
-                <button class="gender-btn" onclick="openStageClass('بنات')">بنات</button>
+                <button class="gender-btn" id="gender-btn-boys" onclick="openStageClass('بنين')">بنين</button>
+                <button class="gender-btn" id="gender-btn-girls" onclick="openStageClass('بنات')">بنات</button>
             </div>
+            <div style="margin-top:10px;"><button class="manage-users-btn secondary-btn" style="display:none;" onclick="openUserManager('stage')">👥 إدارة يوزرات المرحلة دي</button></div>
             <button class="secondary-btn" onclick="backToStagesMenu()">رجوع للمراحل</button>
         </div>
 
         <div id="class-workspace" class="content-section">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
                 <h3 id="class-title" style="margin-bottom: 0;">الكشف</h3>
-                <button class="secondary-btn" onclick="backFromWorkspace()">رجوع للمراحل</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="manage-users-btn secondary-btn" style="display:none;" onclick="openUserManager('gender')">👥 إدارة يوزرات الفئة دي</button>
+                    <button class="secondary-btn" onclick="backFromWorkspace()">رجوع للمراحل</button>
+                </div>
             </div>
 
             <div class="sub-tabs">
@@ -1049,6 +1089,89 @@
             "100":   { name: "مستخدم 100",           password: "100" }
         };
 
+        /* ===== صلاحيات اليوزرات (بتتخزن وبتتزامن مع السحابة) =====
+           userPerms: { username: { services: { primary: {servants,add,import,export,manage,stages:[],genders:[]} } } }
+           stages = [] يعني كل المراحل، genders = [] يعني بنين وبنات.
+           userAccounts: يوزرات جديدة اتعملت من جوه البورتال (اسم + باسورد). */
+        let userPerms = {};
+        let userAccounts = {};
+        try {
+            const __savedPayload = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+            if (__savedPayload && typeof __savedPayload === 'object') {
+                if (__savedPayload.userPerms && typeof __savedPayload.userPerms === 'object') userPerms = __savedPayload.userPerms;
+                if (__savedPayload.userAccounts && typeof __savedPayload.userAccounts === 'object') userAccounts = __savedPayload.userAccounts;
+            }
+        } catch (e) {}
+        function isSuperUser(username) { const u = String(username || '').trim().toLowerCase(); return u === 'admin' || u === '0'; }
+        function canManageUsers() { return isNormalizedUserAllowed(['admin', '0']); }
+        function effectivePerms(username) {
+            const u = String(username || '');
+            const entry = userPerms[u];
+            const out = {};
+            Object.keys(SERVICES).forEach(svc => {
+                const legacy = {
+                    servants: SERVANTS_ALLOWED_USERS.includes(u.toLowerCase()) || isSuperUser(u),
+                    add: ADD_MEMBER_ALLOWED_USERS.includes(u.toLowerCase()) || isSuperUser(u),
+                    import: EXCEL_IMPORT_ALLOWED_USERS.includes(u.toLowerCase()) || isSuperUser(u),
+                    export: EXCEL_EXPORT_ALLOWED_USERS.includes(u.toLowerCase()) || isSuperUser(u),
+                    manage: MANAGE_MEMBER_ALLOWED_USERS.includes(u.toLowerCase()) || isSuperUser(u),
+                    stages: [], genders: []
+                };
+                if (isSuperUser(u)) { legacy.servants = legacy.add = legacy.import = legacy.export = legacy.manage = true; }
+                out[svc] = Object.assign({}, legacy, (entry && entry.services && entry.services[svc]) || {});
+            });
+            return out;
+        }
+        function userAllowedServices(username) {
+            const u = String(username || '');
+            if (isSuperUser(u)) return Object.keys(SERVICES);
+            const entry = userPerms[u];
+            if (entry && entry.services) return Object.keys(entry.services);
+            return ['primary'];
+        }
+        function canOpenService(username, svc) { return userAllowedServices(username).includes(svc); }
+        function userServiceCap(username, svc, cap) {
+            const u = String(username || '');
+            if (isSuperUser(u)) return true;
+            const entry = userPerms[u];
+            if (entry && entry.services && entry.services[svc]) return !!entry.services[svc][cap];
+            const legacy = { servants: SERVANTS_ALLOWED_USERS, add: ADD_MEMBER_ALLOWED_USERS, import: EXCEL_IMPORT_ALLOWED_USERS, export: EXCEL_EXPORT_ALLOWED_USERS, manage: MANAGE_MEMBER_ALLOWED_USERS };
+            return (legacy[cap] || []).includes(u.toLowerCase());
+        }
+        function userStageAllowed(username, svc, stage) {
+            const u = String(username || '');
+            if (isSuperUser(u)) return true;
+            const entry = userPerms[u];
+            if (!entry || !entry.services || !entry.services[svc]) return true;
+            const st = entry.services[svc].stages || [];
+            return st.length === 0 || st.includes(stage);
+        }
+        function userGenderAllowed(username, svc, gender) {
+            const u = String(username || '');
+            if (isSuperUser(u)) return true;
+            const entry = userPerms[u];
+            if (!entry || !entry.services || !entry.services[svc]) return true;
+            const g = entry.services[svc].genders || [];
+            return g.length === 0 || g.includes(gender);
+        }
+        function userPermsSummary(username) {
+            const perms = effectivePerms(username);
+            const parts = [];
+            userAllowedServices(username).forEach(svc => {
+                const pr = perms[svc];
+                const extras = [];
+                if (pr.servants) extras.push('خدام');
+                if (pr.add) extras.push('إضافة');
+                if (pr.import) extras.push('استيراد');
+                if (pr.export) extras.push('تصدير');
+                if (pr.manage) extras.push('تعديل/حذف');
+                const scope = [];
+                if ((pr.stages || []).length) scope.push('مراحل: ' + pr.stages.map(s => (SERVICES[svc].stageNames[s] || s)).join('، '));
+                if ((pr.genders || []).length) scope.push('فئة: ' + pr.genders.join('، '));
+                parts.push(SERVICES[svc].short + (extras.length ? ' (' + extras.join(' + ') + ')' : '') + (scope.length ? ' [' + scope.join(' | ') + ']' : ''));
+            });
+            return parts.length ? parts.join(' • ') : 'مفيش خدمات مفتوحة';
+        }
         const monthsAr = [
             "يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيه",
             "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"
@@ -1515,23 +1638,23 @@
         }
 
         function canExportExcel() {
-            return isNormalizedUserAllowed(EXCEL_EXPORT_ALLOWED_USERS);
+            return userServiceCap(currentUserId, currentService, 'export');
         }
 
         function canAccessServants() {
-            return isNormalizedUserAllowed(SERVANTS_ALLOWED_USERS);
+            return userServiceCap(currentUserId, currentService, 'servants');
         }
 
         function canAddMembers() {
-            return isNormalizedUserAllowed(ADD_MEMBER_ALLOWED_USERS);
+            return userServiceCap(currentUserId, currentService, 'add');
         }
 
         function canManageMembers() {
-            return isNormalizedUserAllowed(MANAGE_MEMBER_ALLOWED_USERS);
+            return userServiceCap(currentUserId, currentService, 'manage');
         }
 
         function canImportExcel() {
-            return isNormalizedUserAllowed(EXCEL_IMPORT_ALLOWED_USERS);
+            return userServiceCap(currentUserId, currentService, 'import');
         }
 
         function syncServantFormLabels() {
@@ -1689,6 +1812,7 @@
                 servantsBox.style.display = canAccessServants() ? 'inline-block' : 'none';
             }
 
+            document.querySelectorAll('.manage-users-btn').forEach(b => { b.style.display = canManageUsers() ? 'inline-block' : 'none'; });
             if (!canManageMembers()) {
                 closeEditMemberPanel();
             }
@@ -1798,6 +1922,8 @@
                 students: cleanStudents,
                 servants: cleanServants,
                 openingSchedules: cleanOpening,
+                userPerms: JSON.parse(JSON.stringify(userPerms || {})),
+                userAccounts: JSON.parse(JSON.stringify(userAccounts || {})),
                 updatedAt: lastLocalUpdatedAt
             };
             const nextHash = getPayloadHash({
@@ -1867,6 +1993,17 @@
                 }
                 changed = true;
             }
+            if (data.userPerms && typeof data.userPerms === 'object') {
+                if (keepLocalOnly) { userPerms = Object.assign({}, data.userPerms, userPerms); }
+                else { userPerms = data.userPerms; }
+                changed = true;
+            }
+            if (data.userAccounts && typeof data.userAccounts === 'object') {
+                if (keepLocalOnly) { userAccounts = Object.assign({}, data.userAccounts, userAccounts); }
+                else { userAccounts = data.userAccounts; }
+                changed = true;
+            }
+            if (mergeMissingSeedData()) changed = true;
             if (data.openingSchedules && typeof data.openingSchedules === 'object') {
                 if (Array.isArray(data.openingSchedules.secondary)) openingSchedules.secondary = data.openingSchedules.secondary;
                 if (Array.isArray(data.openingSchedules.youth)) openingSchedules.youth = data.openingSchedules.youth;
@@ -1898,7 +2035,7 @@
                 isApplyingRemote = true;
                 const changed = applyCloudData(data);
                 if (changed) {
-                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ students, servants, openingSchedules })); } catch (e) {}
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ students, servants, openingSchedules, userPerms, userAccounts })); } catch (e) {}
                     lastCloudHash = incomingHash;
                     const dash = document.getElementById('main-dashboard');
                     if (dash && dash.style.display !== 'none' && typeof renderAllClassViews === 'function') {
@@ -1948,6 +2085,28 @@
                 } catch (e) { resolve(null); }
             });
         }
+        function mergeMissingSeedData() {
+            let added = false;
+            try {
+                const studentIds = new Set(students.map(s => Number(s.id)));
+                initialStudents.forEach(item => {
+                    if (!studentIds.has(Number(item.id))) {
+                        students.push(hydrateRecord(item, { service: item.service || 'primary' }));
+                        studentIds.add(Number(item.id));
+                        added = true;
+                    }
+                });
+                const servantIds = new Set(servants.map(s => Number(s.id)));
+                initialServants.forEach(item => {
+                    if (!servantIds.has(Number(item.id))) {
+                        servants.push(hydrateRecord(item, { stage: "servants", gender: "خدام", service: item.service || 'primary' }));
+                        servantIds.add(Number(item.id));
+                        added = true;
+                    }
+                });
+            } catch (e) { console.warn('Seed merge failed', e); }
+            return added;
+        }
         function applyStoredParsed(parsed) {
             if (Array.isArray(parsed) && parsed.length > 0) {
                 students = parsed.map(item => hydrateRecord(item, { service: item.service || 'primary' }));
@@ -1964,10 +2123,15 @@
                     servants = parsed.servants.map(item => hydrateRecord(item, { stage: "servants", gender: "خدام", service: item.service || 'primary' }));
                 }
             }
+            if (parsed && typeof parsed === 'object') {
+                if (parsed.userPerms && typeof parsed.userPerms === 'object') userPerms = parsed.userPerms;
+                if (parsed.userAccounts && typeof parsed.userAccounts === 'object') userAccounts = parsed.userAccounts;
+            }
+            mergeMissingSeedData();
         }
         // حفظ محلي: localStorage أولاً، ولو محظور/فشل -> IndexedDB. بيرجع {ok, method, err}
         async function saveLocally() {
-            const payload = { students, servants, openingSchedules, updatedAt: Date.now() };
+            const payload = { students, servants, openingSchedules, userPerms, userAccounts, updatedAt: Date.now() };
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
                 return { ok: true, method: 'localStorage', err: '' };
@@ -1992,7 +2156,7 @@
 
         function downloadBackup(reason) {
             try {
-                const data = { students, servants, openingSchedules, updatedAt: Date.now(), reason: reason || '' };
+                const data = { students, servants, openingSchedules, userPerms, userAccounts, updatedAt: Date.now(), reason: reason || '' };
                 const blob = new Blob(["\ufeff" + JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8;" });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement("a");
@@ -2066,6 +2230,11 @@
                         servants = parsed.servants.map(item => hydrateRecord(item, { stage: "servants", gender: "خدام", service: item.service || 'primary' }));
                     }
                 }
+                if (parsed && typeof parsed === 'object') {
+                    if (parsed.userPerms && typeof parsed.userPerms === 'object') userPerms = parsed.userPerms;
+                    if (parsed.userAccounts && typeof parsed.userAccounts === 'object') userAccounts = parsed.userAccounts;
+                }
+                if (mergeMissingSeedData()) { try { persistStateSilently(); } catch (e) {} }
             } catch (err) {
                 students = hydrateStudents();
                 servants = hydrateServants();
@@ -2510,8 +2679,196 @@
             URL.revokeObjectURL(url);
         }
 
+        /* ===== إدارة اليوزرات ===== */
+        let umScope = 'all';
+        let umEditing = null;
+        function umScopeStages(svc) {
+            if ((umScope === 'stage' || umScope === 'gender') && svc === currentService && selectedStage) return [selectedStage];
+            return [];
+        }
+        function umScopeGenders(svc) {
+            if (umScope === 'gender' && svc === currentService && selectedGender) return [selectedGender];
+            return [];
+        }
+        function openUserManager(scope) {
+            if (!canManageUsers()) { alert('عذراً، إدارة اليوزرات متاحة لـ Admin و 0 بس.'); return; }
+            umScope = scope || 'all';
+            umEditing = null;
+            const note = document.getElementById('um-scope-note');
+            if (note) {
+                note.textContent = umScope === 'all' ? 'بتعمل يوزر من الصفحة الرئيسية: الافتراضي إنه يتفتحله كل الخدمات.'
+                    : umScope === 'service' ? 'بتعمل يوزر من ' + getCurrentService().label + ': الافتراضي إنه يتفتحله الخدمة دي بس.'
+                    : umScope === 'stage' ? 'بتعمل يوزر من ' + getStageLabel(selectedStage) + ' (' + getCurrentService().label + '): الافتراضي إنه يتفتحله المرحلة دي بس.'
+                    : 'بتعمل يوزر من ' + getStageLabel(selectedStage) + ' - ' + selectedGender + ': الافتراضي إنه يتفتحله الفئة دي بس.';
+            }
+            document.getElementById('user-manager-panel').style.display = 'block';
+            umNewUser();
+            renderUserList();
+        }
+        function closeUserManager() { document.getElementById('user-manager-panel').style.display = 'none'; }
+        function umNewUser() {
+            umEditing = null;
+            document.getElementById('um-form-title').textContent = 'يوزر جديد';
+            document.getElementById('um-username').value = '';
+            document.getElementById('um-username').disabled = false;
+            document.getElementById('um-name').value = '';
+            document.getElementById('um-password').value = '';
+            renderUserServicesForm(null);
+            updateUserSummary();
+        }
+        function umFillCurrentScope() {
+            renderUserServicesForm(null);
+            updateUserSummary();
+        }
+        function renderUserServicesForm(existingPerms) {
+            const box = document.getElementById('um-services-form');
+            const defaults = {};
+            Object.keys(SERVICES).forEach(svc => {
+                const inScope = umScope === 'all' ? true : (svc === currentService);
+                defaults[svc] = {
+                    on: existingPerms ? !!existingPerms[svc] : inScope,
+                    servants: existingPerms ? !!existingPerms[svc].servants : false,
+                    add: existingPerms ? !!existingPerms[svc].add : true,
+                    import: existingPerms ? !!existingPerms[svc].import : false,
+                    export: existingPerms ? !!existingPerms[svc].export : false,
+                    manage: existingPerms ? !!existingPerms[svc].manage : false,
+                    stages: existingPerms ? (existingPerms[svc].stages || []) : umScopeStages(svc),
+                    genders: existingPerms ? (existingPerms[svc].genders || []) : umScopeGenders(svc)
+                };
+            });
+            box.innerHTML = Object.keys(SERVICES).map(svc => {
+                const d = defaults[svc];
+                const stageChecks = SERVICES[svc].stages.map(st =>
+                    `<label style="display:inline-flex;gap:4px;align-items:center;margin-inline-end:8px;font-size:12.5px;"><input type="checkbox" data-um-stage="${svc}:${st}" ${d.stages.includes(st) ? 'checked' : ''} onchange="updateUserSummary()"> ${SERVICES[svc].stageNames[st]}</label>`).join('');
+                return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;">
+                    <label style="display:flex;gap:6px;align-items:center;font-weight:700;"><input type="checkbox" data-um-service="${svc}" ${d.on ? 'checked' : ''} onchange="updateUserSummary()"> ${SERVICES[svc].label}</label>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px;margin-top:6px;">
+                        <label><input type="checkbox" data-um-cap="${svc}:servants" ${d.servants ? 'checked' : ''} onchange="updateUserSummary()"> مرحلة الخدام</label>
+                        <label><input type="checkbox" data-um-cap="${svc}:add" ${d.add ? 'checked' : ''} onchange="updateUserSummary()"> إضافة أسماء</label>
+                        <label><input type="checkbox" data-um-cap="${svc}:import" ${d.import ? 'checked' : ''} onchange="updateUserSummary()"> استيراد إكسيل</label>
+                        <label><input type="checkbox" data-um-cap="${svc}:export" ${d.export ? 'checked' : ''} onchange="updateUserSummary()"> تصدير إكسيل</label>
+                        <label><input type="checkbox" data-um-cap="${svc}:manage" ${d.manage ? 'checked' : ''} onchange="updateUserSummary()"> تعديل / حذف أسماء</label>
+                    </div>
+                    <div style="font-size:12px;color:#475569;margin-top:6px;">المراحل المفتوحة (سيبها فاضية = كل المراحل):</div>
+                    <div>${stageChecks}</div>
+                    <div style="font-size:12px;color:#475569;margin-top:6px;">الفئة (سيبها فاضية = بنين وبنات):</div>
+                    <div>
+                        <label style="font-size:12.5px;"><input type="checkbox" data-um-gender="${svc}:بنين" ${d.genders.includes('بنين') ? 'checked' : ''} onchange="updateUserSummary()"> بنين بس</label>
+                        <label style="font-size:12.5px;margin-inline-start:10px;"><input type="checkbox" data-um-gender="${svc}:بنات" ${d.genders.includes('بنات') ? 'checked' : ''} onchange="updateUserSummary()"> بنات بس</label>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        function umReadFormServices() {
+            const out = {};
+            document.querySelectorAll('[data-um-service]').forEach(cb => {
+                const svc = cb.getAttribute('data-um-service');
+                if (!cb.checked) return;
+                out[svc] = { servants: false, add: false, import: false, export: false, manage: false, stages: [], genders: [] };
+            });
+            document.querySelectorAll('[data-um-cap]').forEach(cb => {
+                const parts = cb.getAttribute('data-um-cap').split(':');
+                const svc = parts[0], cap = parts[1];
+                if (out[svc]) out[svc][cap] = cb.checked;
+            });
+            document.querySelectorAll('[data-um-stage]').forEach(cb => {
+                const parts = cb.getAttribute('data-um-stage').split(':');
+                const svc = parts[0], st = parts[1];
+                if (cb.checked && out[svc]) out[svc].stages.push(st);
+            });
+            document.querySelectorAll('[data-um-gender]').forEach(cb => {
+                const parts = cb.getAttribute('data-um-gender').split(':');
+                const svc = parts[0], g = parts[1];
+                if (cb.checked && out[svc]) out[svc].genders.push(g);
+            });
+            return out;
+        }
+        function updateUserSummary() {
+            const el = document.getElementById('um-summary');
+            if (!el) return;
+            const services = umReadFormServices();
+            const lines = Object.keys(services).map(svc => {
+                const pr = services[svc];
+                const extras = [];
+                if (pr.servants) extras.push('مرحلة الخدام: مفتوحة');
+                if (pr.add) extras.push('إضافة أسماء');
+                if (pr.import) extras.push('استيراد إكسيل');
+                if (pr.export) extras.push('تصدير إكسيل');
+                if (pr.manage) extras.push('تعديل / حذف أسماء');
+                const scope = [];
+                scope.push('المراحل: ' + (pr.stages.length ? pr.stages.map(s => (SERVICES[svc].stageNames[s] || s)).join('، ') : 'كل المراحل'));
+                scope.push('الفئة: ' + (pr.genders.length ? pr.genders.join(' و ') : 'بنين وبنات'));
+                return '✅ ' + SERVICES[svc].label + '\n   ' + scope.join(' | ') + (extras.length ? '\n   ' + extras.join(' • ') : '\n   (مخدومين بس من غير صلاحيات إضافية)');
+            });
+            el.textContent = lines.length ? lines.join('\n') : '⚠️ مفيش خدمات متعلمة — اليوزر ده مش هيفتحله حاجة.';
+        }
+        function renderUserList() {
+            const box = document.getElementById('um-users-list');
+            const names = Object.keys(Object.assign({}, usersAuthMap, userAccounts));
+            names.sort((a, b) => String(a).localeCompare(String(b), 'ar'));
+            box.innerHTML = names.map(u => {
+                const acc = userAccounts[u] || usersAuthMap[u] || {};
+                const isNew = !!userAccounts[u];
+                return `<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:6px 2px;border-bottom:1px solid #f1f5f9;">
+                    <div style="font-size:12.5px;"><b>${u}</b> — ${acc.name || ''} ${isNew ? '<span style="color:#16a34a;">(جديد)</span>' : ''}
+                    <div style="color:#475569;">${userPermsSummary(u)}</div></div>
+                    <button class="secondary-btn" style="white-space:nowrap;" onclick="umEditUser('${String(u).replace(/'/g, "\\'")}')">تعديل</button>
+                </div>`;
+            }).join('') || '<div style="font-size:12.5px;color:#64748b;">مفيش يوزرات</div>';
+        }
+        function umEditUser(username) {
+            umEditing = username;
+            const acc = userAccounts[username] || usersAuthMap[username] || {};
+            document.getElementById('um-form-title').textContent = 'تعديل يوزر: ' + username;
+            document.getElementById('um-username').value = username;
+            document.getElementById('um-username').disabled = true;
+            document.getElementById('um-name').value = acc.name || '';
+            document.getElementById('um-password').value = acc.password || '';
+            const perms = effectivePerms(username);
+            const existing = {};
+            userAllowedServices(username).forEach(svc => { existing[svc] = perms[svc]; });
+            renderUserServicesForm(existing);
+            updateUserSummary();
+        }
+        function umSaveUser() {
+            if (!canManageUsers()) { alert('عذراً، إدارة اليوزرات متاحة لـ Admin و 0 بس.'); return; }
+            const username = document.getElementById('um-username').value.trim();
+            const name = document.getElementById('um-name').value.trim();
+            const password = document.getElementById('um-password').value.trim();
+            if (!username) { alert('اكتب اسم المستخدم (الرقم).'); return; }
+            if (!name) { alert('اكتب اسم الخادم.'); return; }
+            if (!password) { alert('اكتب كلمة المرور.'); return; }
+            const services = umReadFormServices();
+            if (Object.keys(services).length === 0) { alert('علّم على خدمة واحدة على الأقل.'); return; }
+            userAccounts[username] = { name: name, password: password };
+            userPerms[username] = { services: services };
+            persistStateSilently();
+            updateRolePermissionsUI();
+            renderUserList();
+            alert('تم حفظ اليوزر (' + username + ') بنجاح ✅');
+        }
+        function umDeleteUser() {
+            if (!canManageUsers()) { alert('عذراً، إدارة اليوزرات متاحة لـ Admin و 0 بس.'); return; }
+            const username = document.getElementById('um-username').value.trim();
+            if (!username) { alert('اختر يوزر من القايمة الأول.'); return; }
+            if (isSuperUser(username)) { alert('مينفعش تحذف Admin أو 0.'); return; }
+            if (!confirm('تحذف اليوزر (' + username + ')؟ لو كان يوزر قديم هيرجع لصلاحياته الأصلية، ولو جديد هيتمسح خالص.')) return;
+            delete userAccounts[username];
+            delete userPerms[username];
+            persistStateSilently();
+            renderUserList();
+            umNewUser();
+            alert('تم حذف اليوزر (' + username + ').');
+        }
         function findUserAccount(inputUser) {
             const cleaned = (inputUser || "").trim();
+            if (userAccounts[cleaned]) {
+                return { username: cleaned, ...userAccounts[cleaned] };
+            }
+            const lowerC = cleaned.toLowerCase();
+            for (const [key, acc] of Object.entries(userAccounts)) {
+                if (key.toLowerCase() === lowerC) return { username: key, ...acc };
+            }
             if (usersAuthMap[cleaned]) {
                 return { username: cleaned, ...usersAuthMap[cleaned] };
             }
@@ -2568,11 +2925,10 @@
             document.getElementById('services-menu').style.display = 'block';
             updateServicesCounts();
         }
-        function canAccessRestrictedServices() { return isNormalizedUserAllowed(['admin', '0']); }
+        function canAccessRestrictedServices() { return canOpenService(currentUserId, 'secondary') || canOpenService(currentUserId, 'youth'); }
         function isStudentOwnPhoneService() { return (currentService === 'secondary' || currentService === 'youth') && currentMode === 'students'; }
         function updateServicesCounts() {
-            const restrictedVisible = canAccessRestrictedServices();
-            ['secondary','youth'].forEach(k => { const card = document.getElementById('service-card-' + k); if (card) card.style.display = restrictedVisible ? 'block' : 'none'; });
+            ['primary','secondary','youth'].forEach(k => { const card = document.getElementById('service-card-' + k); if (card) card.style.display = canOpenService(currentUserId, k) ? 'block' : 'none'; });
             Object.keys(SERVICES).forEach(key => {
                 const el = document.getElementById('count-' + key);
                 if (!el) return;
@@ -2584,7 +2940,7 @@
             if (titleEl) titleEl.textContent = 'بورتال الكنيسة - الخدمات 2026';
         }
         function selectService(serviceKey) {
-            if ((serviceKey === 'secondary' || serviceKey === 'youth') && !canAccessRestrictedServices()) { alert('عذراً، الخدمة دي مقفولة على Admin و 0 بس.'); return; }
+            if (!canOpenService(currentUserId, serviceKey)) { alert('عذراً، الخدمة دي مش مفتوحة لليوزر بتاعك.'); return; }
             currentService = SERVICES[serviceKey] ? serviceKey : 'primary';
             selectedStage = null; selectedGender = null; selectedOpeningGroup = null;
             currentMode = 'students'; closeEditMemberPanel(); updateRolePermissionsUI();
@@ -2598,7 +2954,7 @@
             const titleEl = document.getElementById('stages-menu-title');
             if (titleEl) titleEl.textContent = `${svc.label} — اختر المرحلة الدراسية:`;
             const box = document.getElementById('stages-buttons');
-            if (box) box.innerHTML = svc.stages.map(st => `<button class="stage-btn" onclick="selectStageMenu('${st}')">${svc.stageNames[st]}</button>`).join('');
+            if (box) box.innerHTML = svc.stages.filter(st => userStageAllowed(currentUserId, currentService, st)).map(st => `<button class="stage-btn" onclick="selectStageMenu('${st}')">${svc.stageNames[st]}</button>`).join('');
             const openingBtn = document.getElementById('opening-menu-btn');
             if (openingBtn) openingBtn.textContent = `الافتتاحية (${svc.openingGroups.join(' / ')})`;
         }
@@ -2778,6 +3134,7 @@
         }
 
         function selectStageMenu(stage) {
+            if (!userStageAllowed(currentUserId, currentService, stage)) { alert('عذراً، المرحلة دي مش مفتوحة لليوزر بتاعك.'); return; }
             currentMode = 'students';
             selectedStage = stage;
             if (currentService === 'youth') {
@@ -2791,6 +3148,8 @@
             }
             hideAllMenus();
             document.getElementById('gender-menu-title').textContent = `${getStageLabel(stage)} - اختر الفئة:`;
+            const gb = document.getElementById('gender-btn-boys'); if (gb) gb.style.display = userGenderAllowed(currentUserId, currentService, 'بنين') ? 'block' : 'none';
+            const gg = document.getElementById('gender-btn-girls'); if (gg) gg.style.display = userGenderAllowed(currentUserId, currentService, 'بنات') ? 'block' : 'none';
             document.getElementById('gender-menu').style.display = 'block';
         }
 
@@ -2800,6 +3159,7 @@
         }
 
         function openStageClass(gender) {
+            if (!userGenderAllowed(currentUserId, currentService, gender)) { alert('عذراً، الفئة دي مش مفتوحة لليوزر بتاعك.'); return; }
             currentMode = 'students';
             selectedGender = gender;
             closeEditMemberPanel();
